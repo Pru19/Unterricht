@@ -151,6 +151,13 @@ background-image:linear-gradient(var(--karo) 1px,transparent 1px),linear-gradien
 .ende .code{font:700 1.35rem/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;word-break:break-all;background:var(--bg);border:1px dashed var(--linie);border-radius:10px;padding:10px;margin:10px 0;user-select:all}
 .ende .aktionen{justify-content:center}
 .kurswahl{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ende .code.lang{font-size:.95rem;font-weight:600}
+.codefeld{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.codefeld input{flex:1;min-width:12em;font:1rem ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:9px 10px;border:1.5px solid var(--linie);border-radius:10px;background:var(--bg);color:var(--text)}
+.extra summary{cursor:pointer;color:var(--grau)}
+.extra select{font:inherit;padding:6px 8px;border-radius:8px;border:1.5px solid var(--linie);background:var(--bg);color:var(--text);margin-top:8px}
+.uhr .plus{font-size:.75rem;font-weight:400;color:var(--grau);margin-left:4px}
+.problem-text{color:var(--rot)}
 #tasten{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--taste-2);border-top:1px solid var(--linie);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 #tasten[hidden]{display:none}
 #tasten .reihe{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -557,18 +564,20 @@ class Karte {
     if (v.form === 'zuordnen') return this.zuordnung.every(r => r !== null);
   }
   pruefeBereit() { if (!this.fertig) this.knopf.disabled = !this.bereit(); }
-  pruefen(ohne, grund) {
+  pruefen(ohne, grund, urteil) {
     if (this.fertig) return;
+    this.geprueft = !ohne;
     if (aktiv) { const g = aktiv.feld; fokus(null); g.zeichnen(); }
     this.fertig = true; this.knopf.remove();
     let r;
     if (ohne) {
-      r = {ok: false, fb: grund || 'Nicht bearbeitet.', richtig: this.richtigOhne()};
+      r = {ok: false, fb: grund !== undefined ? grund : 'Nicht bearbeitet.', richtig: this.richtigOhne()};
       this.el.querySelectorAll('.kf').forEach(f => f._feld && f._feld.sperren());
       this.el.querySelectorAll('.eingabe button').forEach(b => b.disabled = true);
     } else r = this['pruefen_' + ({'lücken': 'luecken'}[this.v.form] || this.v.form)]();
     this.notizen.forEach(f => f.sperren());
     if (this.rf) { this.rf.hidden = true; this.rk.textContent = 'Notizen zeigen'; }
+    if (urteil !== undefined) r.ok = urteil;
     this.ok = r.ok;
     const e = this.ergebnisEl; e.hidden = false; e.className = 'ergebnis ' + (r.ok ? 'ok' : 'falsch');
     let h = '<p class="urteil">' + (r.ok ? '✓ Richtig' : '✗ Nicht richtig') + '</p>';
@@ -577,6 +586,51 @@ class Karte {
     if (this.v.loesung) h += '<div class="etikett">Lösung</div><div class="loesung">' + this.v.loesung + '</div>';
     e.innerHTML = h;
     weiter();
+  }
+  // Eingaben für den Abgabecode: je Eingabe ein Stück, getrennt durch Punkte.
+  // Zahl: n = minus, k = Komma, b = Bruchstrich; Auswahl als Index, x = nichts gewählt.
+  eingaben() {
+    const zf = f => f.leer() && !f.neg ? '' : (f.neg ? 'n' : '') + f.z.replace(',', 'k') + (f.n === null ? '' : 'b' + f.n.replace(',', 'k'));
+    const ix = i => i === null || i === undefined || i < 0 ? 'x' : String(i);
+    const v = this.v, s = [];
+    if (v.form === 'zahl') this.daten.forEach(x => {
+      if (x.d.t === 'z') s.push(zf(x.feld));
+      else if (x.d.t === 'v') x.zellen.forEach(f => f && s.push(zf(f)));
+      else { s.push(ix(x.anzahl)); x.boxen.forEach(f => s.push(zf(f))); }
+    });
+    else if (v.form === 'lücken') this.daten.forEach(x => s.push(x.feld ? zf(x.feld) : ix(x.wahl === null ? null : x.d.o.indexOf(x.wahl))));
+    else if (v.form === 'wahl') s.push(ix(this.wahl ? v.opt.indexOf(this.wahl) : null));
+    else if (v.form === 'ordnen') this.folge.forEach(i => s.push(String(i)));
+    else this.zuordnung.forEach(r => s.push(ix(r)));
+    return (this.geprueft ? 'g' : 'o') + s.join('.');
+  }
+  einsetzen(text) {
+    const teile = text.slice(1).split('.'); let i = 0;
+    const nimm = () => teile[i++] || '';
+    const zahlIn = f => {
+      const m = nimm().match(/^(n?)([\dk]*)(?:b([\dk]*))?$/); if (!m) return;
+      f.neg = !!m[1]; f.z = m[2].replace('k', ','); f.n = m[3] === undefined ? null : m[3].replace('k', ','); f.zeichnen();
+    };
+    const index = () => { const w = nimm(); return /^\d+$/.test(w) ? +w : null; };
+    const v = this.v;
+    if (v.form === 'zahl') this.daten.forEach((x, k) => {
+      if (x.d.t === 'z') zahlIn(x.feld);
+      else if (x.d.t === 'v') x.zellen.forEach(f => f && zahlIn(f));
+      else {
+        const a = index(); if (a === null) return;
+        const chip = [...this.el.querySelectorAll('.menge[data-f="' + k + '"] .anz .chip')][a - x.d.lo];
+        if (chip) { chip.click(); x.boxen.forEach(zahlIn); }
+      }
+    });
+    else if (v.form === 'lücken') this.daten.forEach(x => {
+      if (x.feld) return zahlIn(x.feld);
+      const a = index(); if (a !== null && x.chips[a]) x.chips[a].click();
+    });
+    else if (v.form === 'wahl') { const a = index(); const b = this.knoepfe.find(b => b._o === v.opt[a]); if (b) b.click(); }
+    else if (v.form === 'ordnen') teile.forEach(() => { const a = index(); const b = this.schrittKnoepfe.find(b => b._i === a); if (b) b.click(); });
+    else this.zuChips.forEach(chips => { const a = index(); const b = chips.find(c => c._r === a); if (b) b.click(); });
+    if (aktiv) { const g = aktiv.feld; fokus(null); g.zeichnen(); }
+    return text[0] === 'g';
   }
   richtigOhne() {
     const v = this.v;
@@ -598,10 +652,12 @@ function abschluss() {
   if (abgegeben) return;
   abgegeben = true; clearInterval(uhrTimer);
   const kurs = D.kurse.find(k => k.id === KURS), st = STUNDE;
-  const teil = KURS + '-' + st.d.slice(2).replace(/-/g, '') + '-' + karten.map(k => k.nr + k.v.id + (k.ok ? 1 : 0)).join('-');
+  // Kurs, Datum, je Aufgabe Nummer, Variante, richtig; dann Zeitverlängerung (Z) und Eingaben (E)
+  const teil = KURS + '-' + st.d.slice(2).replace(/-/g, '') + '-' + karten.map(k => k.nr + k.v.id + (k.ok ? 1 : 0)).join('-') +
+    (PLUS ? '-Z' + PLUS : '') + '-E' + karten.map(k => k.eingaben()).join('_');
   const code = teil + '-' + pruefsumme(teil);
   const n = karten.filter(k => k.ok).length;
-  endeEl.innerHTML = '<p><strong>' + n + ' von 3 richtig.</strong> Ihr Abgabecode:</p><div class="code">' + code + '</div>';
+  endeEl.innerHTML = '<p><strong>' + n + ' von 3 richtig.</strong> Ihr Abgabecode:</p><div class="code lang">' + code + '</div>';
   const akt = el('div', 'aktionen');
   if (kurs.forms) {
     const b = el('button', 'knopf-haupt', 'Code im Formular abgeben');
@@ -613,11 +669,12 @@ function abschluss() {
   akt.append(kop);
   endeEl.append(akt);
   if (!kurs.forms) endeEl.append(el('p', 'leise', 'Für diesen Kurs ist noch kein Formular hinterlegt. Zeigen Sie den Code Ihrer Lehrkraft.'));
-  else endeEl.append(el('p', 'leise', 'Im Formular steht der Code schon drin. Sie müssen nur noch absenden.'));
+  else endeEl.append(el('p', 'leise', 'Im Formular steht der Code schon drin. Sie müssen nur noch absenden. ' +
+    'Speichern Sie dort nach dem Absenden Ihre Antwort: Mit dem Code darin können Sie Ihre Eingaben und die Lösungen später auf der Startseite wieder ansehen.'));
   endeEl.scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 
-// Nach fünf Minuten: nicht Geprüftes zählt als nicht gelöst, nur noch abgeben.
+// Nach fünf Minuten (mit Nachteilsausgleich entsprechend länger): nicht Geprüftes zählt als nicht gelöst, nur noch abgeben.
 function zeitUm() {
   if (abgegeben) return;
   karten.filter(k => !k.fertig).forEach(k => k.pruefen(true, 'Die Zeit ist um. Die Aufgabe zählt als nicht gelöst.'));
@@ -628,8 +685,8 @@ function uhr() {
   const u = document.getElementById('uhr'); u.hidden = false;
   const start = Date.now();
   const tick = () => {
-    const rest = Math.max(0, 300 - Math.floor((Date.now() - start) / 1000));
-    u.textContent = rest ? Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') : 'Zeit um';
+    const rest = Math.max(0, Math.round(300 * (1 + PLUS / 100)) - Math.floor((Date.now() - start) / 1000));
+    u.innerHTML = (rest ? Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') : 'Zeit um') + (PLUS ? '<span class="plus">+' + PLUS + ' %</span>' : '');
     u.classList.toggle('um', !rest);
     if (!rest) { clearInterval(uhrTimer); zeitUm(); }
   };
@@ -748,19 +805,91 @@ document.getElementById('lehrer').addEventListener('click', async () => {
   lehrkraft(D.stunden[KURS].indexOf(STUNDE));
 });
 
+// ---------------------------------------------------------------- Zeitverlängerung
+// Nachteilsausgleich: auf dem Gerät gemerkt (oder ?zeit=10 im Link), steht im Abgabecode.
+const ZEITEN = [10, 15, 20, 25, 33, 50];
+function liesPlus() {
+  const p = +P.get('zeit'); if (ZEITEN.includes(p)) return p;
+  try { const s = +localStorage.getItem('warmup-zeit'); return ZEITEN.includes(s) ? s : 0; } catch (e) { return 0; }
+}
+let PLUS = liesPlus();
+
+// ---------------------------------------------------------------- Rückschau
+// Aus einem Abgabecode die drei Aufgaben mit den eigenen Eingaben, dem Urteil und der Lösung.
+function liesCode(roh) {
+  const s = String(roh).replace(/\s+/g, '');
+  const k = s.lastIndexOf('-');
+  if (k < 0 || pruefsumme(s.slice(0, k)) !== s.slice(k + 1)) return {fehler: 'Der Code ist unvollständig oder verändert. Kopieren Sie ihn vollständig.'};
+  const t = s.slice(0, k).split('-');
+  if (!/^\d{6}$/.test(t[1] || '')) return {fehler: 'Das ist kein Abgabecode des Warm-ups.'};
+  const aufgaben = [], aus = {kurs: t[0], datum: '20' + t[1].slice(0, 2) + '-' + t[1].slice(2, 4) + '-' + t[1].slice(4, 6), aufgaben, eingaben: null, plus: 0};
+  for (const x of t.slice(2)) {
+    let m;
+    if ((m = x.match(/^([A-Z]{2}\d{2})([a-z])([01])$/))) aufgaben.push({nr: m[1], id: m[2], ok: m[3] === '1'});
+    else if ((m = x.match(/^Z(\d+)$/))) aus.plus = +m[1];
+    else if (x[0] === 'E') aus.eingaben = x.slice(1).split('_');
+  }
+  return aus;
+}
+function rueckschau(roh) {
+  const c = liesCode(roh);
+  abgegeben = true;
+  document.getElementById('titel').innerHTML = 'Warm-up <span class="unter">Rückschau' + (c.fehler ? '' : ' · Kurs ' + c.kurs + ' · Stunde vom ' + tagText(c.datum)) + '</span>';
+  if (c.fehler) {
+    haupt.innerHTML = '<section class="aufgabe"><p class="problem-text">' + c.fehler + '</p></section>';
+  } else {
+    if (!c.eingaben) haupt.append(el('p', 'hinweis', 'Dieser Code ist älter und enthält Ihre Eingaben noch nicht. Zu sehen sind die Aufgaben, Ihr Ergebnis und die Lösung.'));
+    c.aufgaben.forEach((a, i) => {
+      const N = D.nr[a.nr], v = N && N.v.find(x => x.id === a.id);
+      if (!v) { haupt.append(el('section', 'aufgabe', '<p>Aufgabe ' + a.nr + ' ' + a.id + ' gibt es auf der Seite nicht mehr.</p>')); return; }
+      const k = new Karte(i + 1, a.nr, N, v, '');
+      k.rf.remove(); k.rk.remove(); k.rf = null;   // Notizen werden nicht abgegeben
+      karten.push(k);
+      if (!c.eingaben) return k.pruefen(true, '', a.ok);
+      const geprueft = k.einsetzen(c.eingaben[i] || 'o');
+      if (geprueft && k.bereit()) k.pruefen(); else k.pruefen(true, 'Nicht geprüft abgegeben. Die Aufgabe zählte als nicht gelöst.', false);
+    });
+  }
+  const zur = el('p', 'hinweis', '<button class="knopf-neben">Zur Kurswahl</button>');
+  zur.querySelector('button').onclick = () => { location.search = ''; };
+  haupt.append(zur);
+}
+
 // ---------------------------------------------------------------- Start
 let KURS = P.get('kurs'), STUNDE = null;
+function kurswahl() {
+  haupt.innerHTML = '<section class="aufgabe"><p>Wählen Sie Ihren Kurs.</p><div class="kurswahl"></div></section>' +
+    '<section class="aufgabe"><p><strong>Frühere Bearbeitung ansehen</strong></p>' +
+    '<p class="hinweis">Code aus Ihrer gespeicherten Forms-Antwort einfügen. Sie sehen Ihre Eingaben, das Ergebnis und die Lösung.</p>' +
+    '<form class="codefeld"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Abgabecode" aria-label="Abgabecode">' +
+    '<button class="knopf-neben" type="submit">Ansehen</button></form></section>' +
+    '<section class="aufgabe"><details class="extra"><summary>Zeitverlängerung (Nachteilsausgleich)<span class="stand"></span></summary>' +
+    '<p class="hinweis">Nur wenn Ihnen ein Nachteilsausgleich gewährt ist. Die Einstellung gilt auf diesem Gerät für jedes Warm-up und steht im Abgabecode.</p>' +
+    '<select aria-label="Zeitverlängerung"><option value="0">keine</option>' + ZEITEN.map(z => '<option value="' + z + '">+' + z + ' %</option>').join('') + '</select></details></section>';
+  D.kurse.forEach(k => {
+    const b = el('button', 'knopf-haupt', k.id);
+    b.addEventListener('click', () => { P.set('kurs', k.id); location.search = P.toString(); });
+    haupt.querySelector('.kurswahl').append(b);
+  });
+  haupt.querySelector('.codefeld').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = haupt.querySelector('.codefeld input').value.replace(/\s+/g, '');
+    if (w) location.search = '?code=' + encodeURIComponent(w);
+  });
+  const sel = haupt.querySelector('.extra select'), stand = haupt.querySelector('.extra .stand');
+  const zeigen = () => { stand.textContent = PLUS ? ': +' + PLUS + ' %' : ''; };
+  sel.value = String(PLUS); zeigen();
+  sel.addEventListener('change', () => {
+    PLUS = +sel.value; zeigen();
+    try { if (PLUS) localStorage.setItem('warmup-zeit', PLUS); else localStorage.removeItem('warmup-zeit'); } catch (e) { /* nur für diesen Aufruf */ }
+    if (PLUS) P.set('zeit', PLUS); else P.delete('zeit');
+    history.replaceState(null, '', '?' + P.toString());
+  });
+}
 function start() {
+  if (P.get('code')) return rueckschau(P.get('code'));
   const kurs = D.kurse.find(k => k.id === KURS);
-  if (!kurs) {
-    haupt.innerHTML = '<section class="aufgabe"><p>Wählen Sie Ihren Kurs.</p><div class="kurswahl"></div></section>';
-    D.kurse.forEach(k => {
-      const b = el('button', 'knopf-haupt', k.id);
-      b.addEventListener('click', () => { P.set('kurs', k.id); location.search = P.toString(); });
-      haupt.querySelector('.kurswahl').append(b);
-    });
-    return;
-  }
+  if (!kurs) return kurswahl();
   const heute = isoHeute(), liste = D.stunden[KURS];
   STUNDE = liste.find(s => s.d === heute) || liste.filter(s => s.d < heute).pop() || liste[0];
   document.getElementById('lehrer').hidden = !D.lehrkraft || !(window.crypto && crypto.subtle);

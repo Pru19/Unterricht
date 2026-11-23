@@ -63,8 +63,8 @@ th{color:var(--grau);font-size:.85rem}
 <ul>
   <li><b>Welche Aufgaben drankommen</b>, ergibt sich aus einem gemeinsamen Wochenplan und dem Datum. Alle Kurse bekommen am selben Tag dieselben Nummern. Jedes Gerät zieht aber eine eigene Zahlenvariante, die Nachbarn haben also andere Zahlen.</li>
   <li><b>Eingabe:</b> eine eigene Zifferntastatur mit Bruchtaste. π, Variablen und Klammern stehen schon fest da, getippt werden nur Zahlen. Darunter liegt ein Notizfeld für den Stift. Es wird nicht abgegeben.</li>
-  <li><b>Abgabe:</b> Am Ende steht ein kurzer Code, etwa <code>2m5-261124-GA02b1-OA06c0-VG01a1-47</code>. Er enthält, welche Aufgaben in welcher Variante drankamen und ob sie richtig waren. Ein Knopf öffnet das Forms-Formular des Kurses mit dem Code darin; es muss nur noch abgesendet werden.</li>
-  <li><b>Datenschutz:</b> Die Seite fragt keinen Namen ab, speichert nichts und überträgt nichts. Den Namen liefert Forms über die Schulanmeldung, die Daten bleiben also im Microsoft-Konto der Schule. Ausgewertet wird lokal im Browser der Lehrkraft.</li>
+  <li><b>Abgabe:</b> Am Ende steht ein kurzer Code, etwa <code>2m5-261124-GA02b1-OA06c0-VG01a1-47</code>. Er enthält, welche Aufgaben in welcher Variante drankamen, ob sie richtig waren und die eigenen Eingaben (nicht das Notizfeld). Ein Knopf öffnet das Forms-Formular des Kurses mit dem Code darin; es muss nur noch abgesendet werden.</li>
+  <li><b>Datenschutz:</b> Die Seite fragt keinen Namen ab, speichert nichts und überträgt nichts. Gemerkt wird auf dem Gerät nur eine eingestellte Zeitverlängerung. Den Namen liefert Forms über die Schulanmeldung, die Daten bleiben also im Microsoft-Konto der Schule. Ausgewertet wird lokal im Browser der Lehrkraft.</li>
 </ul>
 
 <h2>Einmal zu Beginn: das Formular anlegen</h2>
@@ -76,6 +76,7 @@ th{color:var(--grau);font-size:.85rem}
     <ul>
       <li><i>Nur Personen in meiner Organisation können antworten</i> und <i>Namen aufzeichnen</i>: an</li>
       <li><i>Eine Antwort pro Person</i>: <b>aus</b>, denn jede Stunde kommt eine Antwort dazu</li>
+      <li><i>Den Befragten erlauben, ihre Antworten zu speichern</i>: <b>an</b>. Dann kann die Klasse ihre Antwort und damit den Code nach dem Absenden speichern (je nach Forms-Version per Mail oder als Datei), für die Rückschau</li>
     </ul></li>
   <li><b>Vorausgefüllten Link holen:</b> oben rechts auf <i>…</i> (Weitere Formulareinstellungen) → <i>Vorausgefüllten Link abrufen</i>. In das Feld <i>Code</i> genau <code>TEST123</code> eintragen, dann <i>Vorausgefüllten Link abrufen</i> → <i>Kopieren</i>.</li>
   <li>Diesen Link an die Lehrkraft schicken, die den Wochenplan pflegt. Sie trägt ihn für den Kurs ein. Bis dahin zeigt die Seite den Code nur an, und die Klasse kann ihn von Hand ins Formular kopieren.</li>
@@ -85,12 +86,14 @@ th{color:var(--grau);font-size:.85rem}
 <h2>In der Stunde</h2>
 <ol class="schritte">
   <li>Die Folie aus <i>Warm-up Präsi.pptx</i> zeigen. Der QR-Code führt auf die Seite; dort wählt die Klasse zuerst ihren Kurs.</li>
-  <li>Die Klasse löst die drei Aufgaben. Oben läuft eine Uhr über fünf Minuten. Danach lässt sich nichts mehr prüfen: Was noch offen ist, zählt als nicht gelöst und zeigt seine Lösung, und der Abgabecode erscheint.</li>
+  <li>Die Klasse löst die drei Aufgaben. Oben läuft eine Uhr über fünf Minuten, bei gewährter Zeitverlängerung entsprechend länger. Danach lässt sich nichts mehr prüfen: Was noch offen ist, zählt als nicht gelöst und zeigt seine Lösung, und der Abgabecode erscheint.</li>
   <li><b>Prüfen</b> geht je Aufgabe genau einmal. Danach erscheinen Rückmeldung und Lösungsweg.</li>
   <li>Nach der dritten Aufgabe erscheint der Code, dazu der Knopf <i>Code im Formular abgeben</i>. Im Formular nur noch auf <i>Absenden</i> tippen.</li>
   <li>Bei Fragen öffnet ein <b>Klick auf den QR-Code</b> in der Bildschirmpräsentation dieselbe Seite am Lehrerrechner. Die Nummern sind dieselben, die Zahlen meist andere: Jedes Gerät zieht seine Variante selbst. Rechts oben an jeder Aufgabe steht deshalb klein Nummer und Variante, etwa <code>GA02 b</code>.</li>
   <li><b>Lehrkraftansicht:</b> Oben rechts auf der Seite steht der Knopf <i>Lehrkraft</i>. Nach dem Passwort zeigt er alle Varianten der drei Aufgaben des Tages mit der richtigen Antwort, ohne Uhr. Typische Fehler, Lösungsweg und ein Notizfeld mit Karos zum Erklären lassen sich je Variante einblenden; mit den Pfeilen geht es zu anderen Stunden. So lässt sich die Variante einer Schülerin oder eines Schülers (Buchstabe oben rechts an der Aufgabe) sofort finden. Das Passwort steht in den Notizen der Folie mit dem QR-Code. Eingegeben wird es über eine eigene Zifferntastatur der Seite: Am Beamer sieht man nur Punkte, keine Taste leuchtet auf.</li>
 </ol>
+<div class="hinweis"><b>Rückschau:</b> Auf der Startseite (Kurswahl) steht <i>Frühere Bearbeitung ansehen</i>. Wer dort den Code einfügt (aus der gespeicherten Forms-Antwort), sieht die drei Aufgaben mit den eigenen Eingaben, dem Ergebnis und der Lösung, ohne Uhr und ohne Notizen. Codes aus der ersten Woche (vor dem 24.11.2026) enthalten noch keine Eingaben; dann stehen nur Aufgabe, Ergebnis und Lösung da.</div>
+<div class="hinweis"><b>Zeitverlängerung (Nachteilsausgleich):</b> Ebenfalls auf der Startseite, unter <i>Zeitverlängerung</i>: +10, 15, 20, 25, 33 oder 50 %. Die Einstellung merkt sich das Gerät, sie gilt also für jedes weitere Warm-up; die Uhr zeigt sie an (etwa <i>5:45 +15 %</i>). Alternativ ein eigener Link mit <code>?zeit=15</code>. Die Einstellung steht im Abgabecode, und die Auswertung zeigt sie in der Namensliste (⏱ +15 %). So fällt auf, wer sie ohne gewährten Ausgleich benutzt.</div>
 <div class="hinweis"><b>Nicht neu laden:</b> Die Seite merkt sich nichts. Nach dem Neuladen gibt es neue Varianten, was schon geprüft war, ist weg. Die Seite warnt davor.</div>
 
 <h2>Auswertung</h2>
