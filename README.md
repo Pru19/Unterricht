@@ -13,6 +13,7 @@ das Arbeitsblatt verlinkt sie per QR-Code.
 | [`ph07/sonnenfinsternis/`](https://pru19.github.io/Unterricht/ph07/sonnenfinsternis/) | Physik 7 | Optik – Lernspiel *Die Sonnenfinsternis*: zwei Kapitel, Forscherheft zum AB22 |
 | [`ph09/energieumwandlungen/`](https://pru19.github.io/Unterricht/ph09/energieumwandlungen/) | Physik 9 | Energieumwandlungen – zuordnen, Ketten bauen, Bilderserie, beschreiben |
 | [`ph09/unfallgutachter/`](https://pru19.github.io/Unterricht/ph09/unfallgutachter/) | Physik 9 | Arbeit – Lernspiel *Unfallgutachter*: drei Fälle, Beweisfahrt in fünf Leveln |
+| [`inf09/mission-exoplanet/`](https://pru19.github.io/Unterricht/inf09/mission-exoplanet/) | Informatik 9 | Datenbanken – Lernspiel *Mission Exoplanet*: Objekte und Klassen, Tabellen und Datenbanken (Kapitel 1 und 2, weitere folgen), Logbuch zu AB15/AB16; enthält SQLite im Browser (sql.js, MIT) und Planetendaten des Open Exoplanet Catalogue (MIT) |
 | [`m12/e-und-ln/`](https://pru19.github.io/Unterricht/m12/e-und-ln/) | Mathematik 12 | Lernkurs *e und ln*: natürliche Exponentialfunktion, Umkehrfunktion, natürliche Logarithmusfunktion; begleitet von einem Theorieblatt |
 | [`m12/warmup/`](https://pru19.github.io/Unterricht/m12/warmup/) | Mathematik 12 | Warm-up zu Stundenbeginn: drei Aufgaben je Stunde nach Wochenplan, Rückmeldung sofort, Abgabecode für Forms; dazu eine Anleitung für Lehrkräfte |
 
@@ -23,8 +24,8 @@ Aufbau: je Fach und Jahrgangsstufe ein Ordner (`ph09/`, `m07/`, …), darin je
 
 Keine Anmeldung, keine Auswertung, keine Übertragung. Die Seiten laden nichts
 von fremden Servern nach. Gespeichert wird nichts, außer beim Lernkurs
-(`m12/e-und-ln/`): Er merkt sich, welche Seiten gelöst sind, und zwar nur im
-Browser des Geräts.
+(`m12/e-und-ln/`) und beim Lernspiel *Mission Exoplanet* (`inf09/mission-exoplanet/`):
+Sie merken sich den Fortschritt, und zwar nur im Browser des Geräts.
 
 Beim **Warm-up** (`m12/warmup/`) gibt die Klasse am Ende einen Code aus
 Aufgabennummern und richtig/falsch in ein Forms-Formular der Schule ein; den
