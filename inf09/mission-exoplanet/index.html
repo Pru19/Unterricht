@@ -97,7 +97,7 @@ code,.code{font-family:var(--mono);font-size:.92em}
 .ausweis{border-radius:14px;padding:12px;background:linear-gradient(135deg,#1a2a5a,#0e1638);border:1px solid #4fd1ff55;display:flex;gap:12px;align-items:center}
 .ausweis dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
 .ausweis dt{color:var(--leise)} .ausweis dd{margin:0;font-weight:650}
-.okarte{font-family:var(--mono);border:2px solid var(--cyan);border-radius:6px;background:#0a1430;min-width:250px;display:inline-block;vertical-align:top}
+.okarte{font-family:var(--mono);border:2px solid var(--cyan);border-radius:16px;overflow:hidden;background:#0a1430;min-width:250px;display:inline-block;vertical-align:top}
 .okarte .k{padding:7px 12px;border-bottom:2px solid var(--cyan);font-weight:700;color:#bff0ff}
 .okarte .r{padding:6px 12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .kkarte{font-family:var(--mono);border:2px solid var(--amber);border-radius:6px;background:#1a1408;min-width:200px;display:inline-block;vertical-align:top}
@@ -148,7 +148,21 @@ pre.sql{font-family:var(--mono);background:#020617;border:1px solid #4fd1ff44;bo
 .dbms .db{border-color:var(--amber)}
 .dbms .db small{display:block;font-family:var(--mono);color:#ffe2a8}
 
+button.klein{padding:6px 12px;font-size:14px;border-radius:10px;font-weight:600}
+.kachel.geist{position:fixed;z-index:50;pointer-events:none;margin:0;box-shadow:0 10px 30px #000a;transform:rotate(-2deg)}
+.kachel{touch-action:none}
+.fach.ueber,.kacheln.ueber{background:#4fd1ff22;border-color:var(--cyan)}
+.m-o{display:inline-block;background:var(--cyan);color:#04121f;font-weight:800;border-radius:6px;padding:2px 9px;font-size:14px}
+.m-a{color:var(--amber) !important;font-weight:700;background:#ffb54724;border-radius:5px;padding:1px 6px}
+.m-w{color:var(--gruen) !important;font-weight:700;background:#5ef2a024;border-radius:5px;padding:1px 6px}
+.m-rahmen{outline:3px solid var(--cyan);outline-offset:4px;max-width:340px;margin:6px 4px 16px}
+.abschnitt{margin-top:16px;padding-top:12px;border-top:1px solid #ffb54744}
+.abschnitt h3{margin:0 0 8px;color:var(--amber);font-size:16px}
+.abschnitt p{margin:.3em 0}
 @media (max-width:640px){
+  #fortschritt,#kopf .kap{display:none}
+  #kopf{gap:8px;padding:8px 12px}
+  #kopf .logo{flex:1;font-size:12px;letter-spacing:.08em}
   body{font-size:16px}
   .panel{padding:16px}
   .funk .text{font-size:17px}
@@ -163,6 +177,8 @@ pre.sql{font-family:var(--mono);background:#020617;border:1px solid #4fd1ff44;bo
   <div class="logo" id="heim" title="Zur Übersicht">MISSION <span>EXOPLANET</span></div>
   <div class="kap" id="kaptitel"></div>
   <div id="fortschritt"></div>
+  <button class="klein" id="zurueck" title="Einen Schritt zurück" style="display:none">‹ Zurück</button>
+  <button class="klein" id="uebersicht" title="Zur Übersicht der Kapitel">Übersicht</button>
 </header>
 <main id="buehne"></main>
 
@@ -452,6 +468,7 @@ function computer(g){
     <circle cx="32" cy="32" r="17" fill="none" stroke="#4fd1ff" stroke-opacity=".4" stroke-width="6"/>
     <circle cx="32" cy="32" r="8" fill="#ffb547"><animate attributeName="r" values="7;9;7" dur="2s" repeatCount="indefinite"/></circle></svg>`});
 }
+const KOMMANDANTIN = () => avatar('#b48cff', 'AO');
 const BUCH = `<svg class="buch" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12c8-4 17-4 24 2v40c-7-6-16-6-24-2z" fill="#ffb547"/><path d="M56 12c-8-4-17-4-24 2v40c7-6 16-6 24-2z" fill="#ffd27a"/><path d="M14 22h12M14 29h12M14 36h10M38 22h12M38 29h12M38 36h10" stroke="#6b4a00" stroke-width="2"/></svg>`;
 const ORBS = ['radial-gradient(circle at 30% 30%,#9fe7ff,#1b6fb3 60%,#08223f)',
   'radial-gradient(circle at 30% 30%,#ffe0a3,#d9822b 60%,#4a2206)',
@@ -494,24 +511,73 @@ function erkenntnis(titel, inhalt, knopf){
       el('div', {class:'zeile rechts', style:'margin-top:16px'}, el('button', {class:'haupt', onclick: weiter}, knopf || 'Verstanden'))));
   };
 }
-// Logbuch: erst eintragen, dann ein Kontrollwort aus dem Eintrag
-function logbuch(abschnitt, auftrag, frage, antworten){
+// Logbuch, Teil 1: alles, was einzutragen ist, auf einer Seite
+function logbuchEintragen(titel, abschnitte){
   return (b, weiter) => {
-    const ein = el('input', {placeholder:'Antwort aus deinem Logbuch', autocomplete:'off'});
-    const r = el('div', {class:'rueck'});
-    const pruefen = () => {
-      if (antworten.map(norm).includes(norm(ein.value))){ rueck(r, true, 'Eintrag bestätigt.'); setTimeout(weiter, 700); }
-      else { rueck(r, false, 'Das passt nicht zu deinem Eintrag. Schau noch einmal nach.'); wackeln(p); }
-    };
-    ein.addEventListener('keydown', e => { if (e.key === 'Enter') pruefen(); });
-    const p = el('div', {class:'panel logbuch'},
+    b.append(el('div', {class:'panel logbuch'},
       el('div', {class:'zeile', style:'align-items:flex-start;flex-wrap:nowrap'}, el('span', {html:BUCH}),
-        el('div', {}, el('div', {class:'etikett'}, 'Logbuch · ' + abschnitt), el('h2', {}, auftrag),
-          el('p', {class:'leise'}, 'Erst eintragen, dann weiter. Der Bordcomputer prüft deinen Eintrag:'),
-          el('p', {style:'font-weight:650'}, frage),
-          el('div', {class:'zeile'}, ein, el('button', {onclick: pruefen}, 'Prüfen')), r)));
-    b.append(p); ein.focus();
+        el('div', {}, el('div', {class:'etikett'}, 'Logbuch'), el('h2', {}, titel),
+          el('p', {class:'leise'}, 'Übertrag jetzt alles von dieser Seite in dein Logbuch. Danach prüft der Bordcomputer deinen Eintrag.'))),
+      ...abschnitte.map(([kopf, inhalt]) => el('div', {class:'abschnitt'}, el('h3', {}, kopf), inhalt())),
+      el('div', {class:'zeile rechts', style:'margin-top:16px'}, el('button', {class:'haupt', onclick: weiter}, 'Eingetragen: zur Prüfung'))));
   };
+}
+// Logbuch, Teil 2: Kontrollwörter aus dem Eintrag; zurück geht es jederzeit
+function logbuchPruefen(fragen){
+  return (b, weiter, zurueck) => {
+    const r = el('div', {class:'rueck'});
+    const felder = fragen.map(([frage, antworten]) => {
+      const ein = el('input', {placeholder:'aus deinem Logbuch', autocomplete:'off', style:'width:220px'});
+      ein.addEventListener('keydown', e => { if (e.key === 'Enter') pruefen(); });
+      return {frage, antworten, ein};
+    });
+    const k = el('button', {class:'haupt', onclick: () => pruefen()}, 'Prüfen');
+    function pruefen(){
+      let f = 0;
+      felder.forEach(x => { const ok = x.antworten.map(norm).includes(norm(x.ein.value)); x.ein.style.borderColor = ok ? 'var(--gruen)' : 'var(--rot)'; if (!ok) f++; });
+      if (!f) erfolg(k, r, 'Logbuch bestätigt.', weiter);
+      else { rueck(r, false, (f === 1 ? 'Ein Eintrag passt' : f + ' Einträge passen') + ' noch nicht. Schau in deinem Logbuch nach oder geh zurück zur Seite davor.'); wackeln(p); }
+    }
+    const p = el('div', {class:'panel logbuch'},
+      el('div', {class:'etikett'}, 'Logbuch · Prüfung'), el('h2', {}, 'Beantworte mit deinem Logbuch.'),
+      ...felder.map(x => el('div', {class:'zeile', style:'justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff12'}, el('div', {style:'flex:1;min-width:200px;font-weight:600'}, x.frage), x.ein)),
+      el('div', {class:'zeile', style:'justify-content:space-between;margin-top:14px'}, el('button', {onclick: zurueck}, '‹ Zurück zum Eintrag'), k), r);
+    b.append(p); felder[0].ein.focus();
+  };
+}
+// Nach dem Lösen: Rückmeldung stehen lassen, weiter erst auf Klick
+function erfolg(k, r, text, weiter){
+  rueck(r, true, text);
+  const n = el('button', {class:'haupt', onclick: weiter}, 'Weiter');
+  k.replaceWith(n); n.focus();
+}
+// Ziehen und Ablegen mit Maus, Finger oder Stift; Antippen geht weiterhin
+function ziehbar(e, ablagen, ablegen){
+  e.style.touchAction = 'none';
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button > 0) return;
+    const sx = ev.clientX, sy = ev.clientY, rect = e.getBoundingClientRect();
+    let geist = null, ueber = null;
+    const ziel = m => { e.style.visibility = 'hidden'; const u = document.elementFromPoint(m.clientX, m.clientY); e.style.visibility = '';
+      return u ? ablagen().find(a => a.contains(u)) || null : null; };
+    function bewegen(m){
+      if (!geist){
+        if (Math.hypot(m.clientX - sx, m.clientY - sy) < 6) return;
+        geist = e.cloneNode(true); geist.classList.add('geist'); geist.classList.remove('gewaehlt');
+        geist.style.width = rect.width + 'px'; document.body.append(geist); e.style.opacity = .3;
+      }
+      geist.style.left = (m.clientX - (sx - rect.left)) + 'px'; geist.style.top = (m.clientY - (sy - rect.top)) + 'px';
+      const z = ziel(m); if (z !== ueber){ if (ueber) ueber.classList.remove('ueber'); ueber = z; if (z) z.classList.add('ueber'); }
+    }
+    function los(m){
+      removeEventListener('pointermove', bewegen); removeEventListener('pointerup', los); removeEventListener('pointercancel', los);
+      if (!geist) return;
+      geist.remove(); e.style.opacity = ''; if (ueber) ueber.classList.remove('ueber');
+      e._gezogen = true; setTimeout(() => e._gezogen = false, 50);
+      const z = ziel(m); if (z) ablegen(z, e);
+    }
+    addEventListener('pointermove', bewegen); addEventListener('pointerup', los); addEventListener('pointercancel', los);
+  });
 }
 // Kacheln in Fächer sortieren: antippen, dann Fach antippen
 function sortieren(o){
@@ -522,7 +588,10 @@ function sortieren(o){
     const kacheln = mischen(o.kacheln).map(k => {
       const e = el('div', {class:'kachel' + (o.mono ? ' mono' : '')}, k.t);
       e.dataset.ziel = k.ziel; e._k = k;
-      e.addEventListener('click', ev => { ev.stopPropagation();
+      ziehbar(e, () => [vorrat, ...faecher], (z, k) => {
+        (z === vorrat ? vorrat : z._inhalt).append(k); k.classList.remove('falsch','richtig');
+        if (gewaehlt){ gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; } });
+      e.addEventListener('click', ev => { ev.stopPropagation(); if (e._gezogen) return;
         if (gewaehlt === e){ e.classList.remove('gewaehlt'); gewaehlt = null; return; }
         // Tippen auf eine Kachel in einem anderen Fach legt die gewählte dort ab
         if (gewaehlt && gewaehlt.parentElement !== e.parentElement){ e.parentElement.append(gewaehlt); gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; return; }
@@ -534,7 +603,7 @@ function sortieren(o){
       const inhalt = el('div', {class:'kacheln'});
       const fe = el('div', {class:'fach'}, el('h3', {}, f.titel), f.sub ? el('div', {class:'sub'}, f.sub) : null, inhalt);
       fe.dataset.id = f.id; fe._inhalt = inhalt;
-      fe.addEventListener('click', () => { if (gewaehlt){ inhalt.append(gewaehlt); gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; } });
+      fe.addEventListener('click', ev => { if (ev.target.closest('.kachel') && ev.target.closest('.kachel')._gezogen) return; if (gewaehlt){ inhalt.append(gewaehlt); gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; } });
       return fe;
     });
     vorrat.addEventListener('click', () => { if (gewaehlt){ vorrat.append(gewaehlt); gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; } });
@@ -546,7 +615,7 @@ function sortieren(o){
         ka.classList.toggle('falsch', !ok); ka.classList.toggle('richtig', ok);
         if (!ok) fehler.push(ka._k);
       }
-      if (!fehler.length){ rueck(r, true, o.gut || 'Alles richtig!'); k.disabled = true; setTimeout(weiter, 900); }
+      if (!fehler.length) erfolg(k, r, o.gut || 'Alles richtig!', weiter);
       else {
         const tipp = fehler.find(f => f.tipp);
         rueck(r, false, (tipp ? tipp.tipp + ' ' : '') + (fehler.length === 1 ? 'Eine Kachel liegt falsch.' : fehler.length + ' Kacheln liegen falsch.'));
@@ -555,7 +624,7 @@ function sortieren(o){
     }}, 'Prüfen');
     const p = el('div', {class:'panel'}, o.etikett ? el('div', {class:'etikett'}, o.etikett) : null,
       el('h2', {}, o.frage), o.oben ? o.oben() : null,
-      el('p', {class:'leise', style:'margin:6px 0 0'}, 'Kachel antippen, dann das Fach.'),
+      el('p', {class:'leise', style:'margin:6px 0 0'}, 'Zieh jede Kachel in ihr Fach.'),
       vorrat, el('div', {class:'faecher'}, faecher), el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
   };
@@ -572,7 +641,7 @@ function zuordnen(o){
     const k = el('button', {class:'haupt', onclick: () => {
       const falsch = zeilen.filter(z => z.s.value !== z.richtig);
       zeilen.forEach(z => z.s.style.borderColor = z.s.value === z.richtig ? 'var(--gruen)' : (z.s.value ? 'var(--rot)' : ''));
-      if (!falsch.length){ rueck(r, true, o.gut || 'Alles richtig!'); k.disabled = true; setTimeout(weiter, 900); }
+      if (!falsch.length) erfolg(k, r, o.gut || 'Alles richtig!', weiter);
       else { const t = falsch.find(z => z.s.value && z.tipp); rueck(r, false, t ? t.tipp : (falsch.length === 1 ? 'Eine Zuordnung stimmt noch nicht.' : falsch.length + ' Zuordnungen stimmen noch nicht.')); wackeln(p); }
     }}, 'Prüfen');
     const p = el('div', {class:'panel'}, o.etikett ? el('div', {class:'etikett'}, o.etikett) : null, el('h2', {}, o.frage),
@@ -606,9 +675,17 @@ function ausweis(p){
     el('dl', {}, el('dt',{},'Name'), el('dd',{},p.name), el('dt',{},'Funktion'), el('dd',{},p.funktion),
       el('dt',{},'Geburtsjahr'), el('dd',{},String(p.geburtsjahr)), el('dt',{},'Deck'), el('dd',{},String(p.deck))));
 }
+function ausweisMarkiert(p){
+  const paare = [['Name', p.name], ['Funktion', p.funktion], ['Geburtsjahr', p.geburtsjahr], ['Deck', p.deck]];
+  return el('div', {class:'markiert'},
+    el('div', {class:'zeile', style:'gap:8px;margin-bottom:10px'}, el('span', {class:'m-o'}, 'Objekt'), el('span', {class:'m-a'}, 'Attribut'), el('span', {class:'m-w'}, 'Attributwert')),
+    el('div', {class:'ausweis m-rahmen'}, avatar(p.farbe, p.k),
+      el('dl', {}, ...paare.flatMap(([a, w]) => [el('dt', {}, el('span', {class:'m-a'}, a)), el('dd', {}, el('span', {class:'m-w'}, String(w)))]))));
+}
 function klassenkarte(name, attribute){
   return el('div', {class:'kkarte'}, el('div', {class:'k'}, name), ...attribute.map(a => el('div', {class:'r', html:a})));
 }
+function gross(t){ return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t; }
 function wertText(v){ return typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'wahr' : 'falsch') : '"' + v + '"'; }
 function objektkarte(kopf, attribute, werte){
   return el('div', {class:'okarte'}, el('div', {class:'k'}, kopf),
@@ -625,11 +702,11 @@ function tabelle(spalten, zeilen, o={}){
    KAPITEL 1: Ankunft (Objekt, Attribut, Attributwert, Klasse)
 ---------------------------------------------------------------- */
 const K1 = [
-  funk('STATION ASTRA · BORDCOMPUTER', [
-    'Willkommen an Bord. Wir schreiben das Jahr 2187.',
-    'Ein Sonnensturm hat meinen Speicher gelöscht. Ich weiß nicht mehr, wer und was an Bord ist.',
-    'Bring es mir bei. Dann suchen wir zusammen ein Ziel für die nächste Sonde: einen Planeten wie die Erde.'
-  ], 'Auftrag annehmen'),
+  funk('KOMMANDANTIN OKAFOR · STATION ASTRA', [
+    'Willkommen auf Station ASTRA. Wir schreiben das Jahr 2187.',
+    'Ein Sonnensturm hat den Datenspeicher des Bordcomputers gelöscht. Crew, Sonden, Module: Alles muss neu erfasst werden.',
+    'Danach suchen wir mit dem Bordcomputer ein Ziel für die nächste Sonde: einen Planeten wie die Erde.'
+  ], 'Auftrag annehmen', KOMMANDANTIN),
 
   sortieren({etikett:'Crew-Ausweise', frage:'Was steht auf jedem Ausweis gleich, was ist bei jeder Person anders?',
     oben: () => el('div', {class:'ausweise'}, CREW.map(ausweis)),
@@ -639,14 +716,13 @@ const K1 = [
     gut:'Genau. Die Beschriftung ist überall gleich, die Einträge nicht.'}),
 
   erkenntnis('Objekt, Attribut, Attributwert', () => el('div', {},
+    ausweisMarkiert(CREW[0]),
     el('div', {class:'begriffe'},
-      el('div', {class:'begriff'}, el('b', {}, 'Objekt'), 'eine einzelne Person oder ein einzelnes Ding: Mia, Raj, Lena'),
+      el('div', {class:'begriff'}, el('b', {}, 'Objekt'), 'eine einzelne Person oder ein einzelnes Ding: Mia, Raj, Lena. Jeder Ausweis beschreibt ein Objekt.'),
       el('div', {class:'begriff', style:'border-color:var(--amber)'}, el('b', {}, 'Attribut'), 'eine Eigenschaft, die alle Objekte dieser Art haben: ', el('code', {}, 'name, funktion, geburtsjahr, deck')),
       el('div', {class:'begriff', style:'border-color:var(--gruen)'}, el('b', {}, 'Attributwert'), 'die Ausprägung bei einem Objekt: ', el('code', {}, '"Pilotin"'), ', ', el('code', {}, '2161'))),
     el('p', {class:'leise'}, 'Attribute schreibt der Bordcomputer klein und ohne Leerzeichen.'))),
 
-  logbuch('Abschnitt 1', 'Trag die drei Begriffe in dein Logbuch ein.',
-    'Wie heißt die Ausprägung eines Attributs bei einem Objekt?', ['Attributwert']),
 
   // Objektkarte von Raj
   (b, weiter) => {
@@ -654,12 +730,12 @@ const K1 = [
     const alle = mischen([...new Set(CREW.flatMap(p => ATTR_CREW.map(a => wertText(p[a]))))]);
     const r = el('div', {class:'rueck'});
     const s = ATTR_CREW.map(() => el('select', {}, el('option', {value:''}, '…'), ...alle.map(x => el('option', {value:x}, x))));
-    const karte = el('div', {class:'okarte'}, el('div', {class:'k'}, 'raj: CREWMITGLIED'),
+    const karte = el('div', {class:'okarte'}, el('div', {class:'k'}, 'raj: Crewmitglied'),
       ...ATTR_CREW.map((a,i) => el('div', {class:'r'}, a + ' = ', s[i])));
     const k = el('button', {class:'haupt', onclick: () => {
       let f = 0;
       s.forEach((x,i) => { const ok = x.value === wertText(raj[ATTR_CREW[i]]); x.style.borderColor = ok ? 'var(--gruen)' : 'var(--rot)'; if (!ok) f++; });
-      if (!f){ rueck(r, true, 'Objektkarte gespeichert. Text steht in Anführungszeichen, Zahlen nicht.'); k.disabled = true; setTimeout(weiter, 1600); }
+      if (!f) erfolg(k, r, 'Objektkarte gespeichert. Text steht in Anführungszeichen, Zahlen nicht.', weiter);
       else { rueck(r, false, f === 1 ? 'Ein Attributwert stimmt nicht.' : f + ' Attributwerte stimmen nicht.'); wackeln(p); }
     }}, 'Speichern');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Objektkarte'),
@@ -670,8 +746,6 @@ const K1 = [
     b.append(p);
   },
 
-  logbuch('Abschnitt 2', 'Übertrag die Objektkarte von Raj in dein Logbuch.',
-    'Welcher Attributwert steht bei geburtsjahr?', ['2158']),
 
   // Was gibt es an Bord? Gruppen bilden, dann benennen
   (b, weiter) => {
@@ -684,13 +758,16 @@ const K1 = [
     const vorrat = el('div', {class:'kacheln'});
     mischen(dinge).forEach(d => {
       const e = el('div', {class:'kachel', style:'display:flex;align-items:center;gap:8px'}, d.bild(), d.t); e._d = d;
-      e.addEventListener('click', ev => { ev.stopPropagation();
+      ziehbar(e, () => [vorrat, ...gruppen.map(g => g.f)], (z, k) => {
+        (z === vorrat ? vorrat : gruppen.find(g => g.f === z).inhalt).append(k);
+        if (gewaehlt){ gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; } });
+      e.addEventListener('click', ev => { ev.stopPropagation(); if (e._gezogen) return;
         if (gewaehlt && gewaehlt !== e && gewaehlt.parentElement !== e.parentElement){ e.parentElement.append(gewaehlt); gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; return; }
         if (gewaehlt) gewaehlt.classList.remove('gewaehlt'); gewaehlt = gewaehlt === e ? null : e; if (gewaehlt) e.classList.add('gewaehlt'); });
       vorrat.append(e);
     });
     vorrat.addEventListener('click', () => { if (gewaehlt){ vorrat.append(gewaehlt); gewaehlt.classList.remove('gewaehlt'); gewaehlt = null; } });
-    const namen = ['CREWMITGLIED','SONDE','MODUL','MIA TORRES','STATION'];
+    const namen = ['Crewmitglied','Sonde','Modul','Mia Torres','Station'];
     const gruppen = [1,2,3].map(n => {
       const inhalt = el('div', {class:'kacheln'});
       const wahl = el('select', {}, el('option', {value:''}, 'Name der Gruppe …'), ...namen.map(x => el('option', {value:x}, x)));
@@ -709,19 +786,19 @@ const K1 = [
         phase = 2; titel.textContent = 'Gib jeder Gruppe einen Namen.';
         gruppen.forEach(g => g.wahl.style.display = ''); rueck(r, true, 'Gute Gruppen!'); k.textContent = 'Prüfen';
       } else {
-        const soll = {c:'CREWMITGLIED', s:'SONDE', m:'MODUL'};
+        const soll = {c:'Crewmitglied', s:'Sonde', m:'Modul'};
         const ok = gruppen.every(g => g.wahl.value === soll[g.inhalt.children[0]._d.art]);
-        if (ok){ rueck(r, true, 'Der Bordcomputer kennt jetzt drei Arten von Objekten.'); k.disabled = true; setTimeout(weiter, 1200); }
+        if (ok) erfolg(k, r, 'Der Bordcomputer kennt jetzt drei Arten von Objekten.', weiter);
         else {
           const f = gruppen.find(g => g.wahl.value && g.wahl.value !== soll[g.inhalt.children[0]._d.art]);
-          rueck(r, false, f && f.wahl.value === 'MIA TORRES' ? 'Mia Torres ist ein einzelnes Objekt, nicht der Name für alle.' :
-            f && f.wahl.value === 'STATION' ? 'Die Station ist alles zusammen. Gesucht ist der Name für eine Art von Objekt.' : 'Ein Name passt noch nicht.');
+          rueck(r, false, f && f.wahl.value === 'Mia Torres' ? 'Mia Torres ist ein einzelnes Objekt, nicht der Name für alle.' :
+            f && f.wahl.value === 'Station' ? 'Die Station ist alles zusammen. Gesucht ist der Name für eine Art von Objekt.' : 'Ein Name passt noch nicht.');
           wackeln(p);
         }
       }
     }}, 'Weiter');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Inventur'), titel,
-      el('p', {class:'leise', style:'margin:6px 0 0'}, 'Objekt antippen, dann die Gruppe.'), vorrat,
+      el('p', {class:'leise', style:'margin:6px 0 0'}, 'Zieh jedes Objekt in eine Gruppe.'), vorrat,
       el('div', {class:'faecher'}, gruppen.map(g => g.f)), el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
   },
@@ -729,11 +806,11 @@ const K1 = [
   erkenntnis('Klasse', () => el('div', {},
     el('p', {}, 'Objekte mit denselben Attributen gehören zu einer ', el('span', {class:'leucht'}, 'Klasse'), '. Die Klasse ist der Bauplan, jedes Objekt ist nach ihm gebaut.'),
     el('div', {class:'zeile', style:'align-items:flex-start;gap:24px;margin:12px 0'},
-      el('div', {}, el('div', {class:'etikett'}, 'Klassenkarte'), klassenkarte('CREWMITGLIED', ATTR_CREW)),
-      el('div', {}, el('div', {class:'etikett'}, 'Objektkarte'), objektkarte('mia: CREWMITGLIED', ATTR_CREW, ATTR_CREW.map(a => CREW[0][a])))),
-    el('p', {class:'leise'}, 'Klassennamen: groß und in der Einzahl. Die Klassenkarte nennt nur die Attribute, keine Werte.'))),
+      el('div', {}, el('div', {class:'etikett'}, 'Klassenkarte'), klassenkarte('Crewmitglied', ATTR_CREW)),
+      el('div', {}, el('div', {class:'etikett'}, 'Objektkarte'), objektkarte('mia: Crewmitglied', ATTR_CREW, ATTR_CREW.map(a => CREW[0][a])))),
+    el('p', {class:'leise'}, 'Klassennamen beginnen mit einem Großbuchstaben und stehen in der Einzahl, wie später in Java. Die Klassenkarte nennt nur die Attribute, keine Werte.'))),
 
-  // Klassenkarte SONDE modellieren
+  // Klassenkarte Sonde modellieren
   (b, weiter) => {
     const funks = [
       ['Kundschafter', 'Gestartet 2179. Kurs auf TRAPPIST-1. Alle Systeme laufen. Rumpf silbern.'],
@@ -744,10 +821,10 @@ const K1 = [
       {t:'rumpffarbe', ok:false, tipp:'Die Rumpffarbe braucht der Bordcomputer für seinen Zweck nicht.'},
       {t:'"Kundschafter"', ok:false, tipp:'"Kundschafter" ist ein Attributwert, kein Attribut.'},
       {t:'2179', ok:false, tipp:'2179 ist ein Attributwert, kein Attribut.'},
-      {t:'SONDE', ok:false, tipp:'SONDE ist der Name der Klasse. Er steht schon oben auf der Karte.'}];
+      {t:'Sonde', ok:false, tipp:'Sonde ist der Name der Klasse. Er steht schon oben auf der Karte.'}];
     const r = el('div', {class:'rueck'});
     const karteZeilen = el('div');
-    const karte = el('div', {class:'kkarte'}, el('div', {class:'k'}, 'SONDE'), karteZeilen);
+    const karte = el('div', {class:'kkarte'}, el('div', {class:'k'}, 'Sonde'), karteZeilen);
     const an = new Set();
     function zeichnen(){ karteZeilen.replaceChildren(...[...an].map(t => el('div', {class:'r'}, t))); if (!an.size) karteZeilen.append(el('div', {class:'r leise'}, '…')); }
     const kacheln = el('div', {class:'kacheln'}, ...mischen(chips).map(c => {
@@ -760,12 +837,12 @@ const K1 = [
       const fehlt = chips.filter(c => c.ok && !an.has(c.t));
       if (falsch){ rueck(r, false, falsch.tipp); wackeln(p); return; }
       if (fehlt.length){ rueck(r, false, fehlt.length === 1 ? 'Ein Attribut fehlt noch. Lies den Auftrag des Bordcomputers noch einmal.' : fehlt.length + ' Attribute fehlen noch.'); wackeln(p); return; }
-      rueck(r, true, 'Klassenkarte SONDE gespeichert.'); k.disabled = true; setTimeout(weiter, 1000);
+      erfolg(k, r, 'Klassenkarte Sonde gespeichert.', weiter);
     }}, 'Speichern');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Modellieren'),
       el('h2', {}, 'Der Bordcomputer soll wissen: Welche Sonde fliegt wohin, seit wann, und funkt sie noch?'),
       ...funks.map(([n,t]) => el('div', {class:'zeile', style:'flex-wrap:nowrap;margin:6px 0'}, sonde('#4fd1ff', 36), el('div', {}, el('span', {class:'code', style:'color:var(--amber)'}, n + ': '), t))),
-      el('p', {class:'leise'}, 'Wähle die Attribute für die Klassenkarte SONDE.'),
+      el('p', {class:'leise'}, 'Wähle die Attribute für die Klassenkarte Sonde.'),
       el('div', {class:'zeile', style:'align-items:flex-start;gap:24px'}, el('div', {style:'flex:1;min-width:240px'}, kacheln), karte),
       el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
@@ -775,17 +852,34 @@ const K1 = [
     el('p', {}, 'Welche Attribute eine Klasse bekommt, hängt vom ', el('span', {class:'leucht'}, 'Zweck'), ' ab. Was der Zweck nicht braucht, wird weggelassen.'),
     el('p', {class:'leise'}, 'Für eine Werft wäre die Rumpffarbe wichtig. Für den Bordcomputer nicht.'))),
 
-  logbuch('Abschnitt 3', 'Trag die Klassenkarte SONDE und den Merksatz zum Modellieren ein.',
-    'Wie viele Attribute hat die Klasse SONDE?', ['4','vier']),
+
+  logbuchEintragen('Kapitel 1: Abschnitt 1 bis 3', [
+    ['Abschnitt 1: Objekte und Attribute', () => el('div', {},
+      el('p', {}, 'Ein ', el('span', {class:'leucht'}, 'Objekt'), ' ist eine einzelne Person oder ein einzelnes Ding, zum Beispiel die Pilotin Mia Torres.'),
+      el('p', {}, 'Eine Eigenschaft, die alle Objekte dieser Art haben, heißt ', el('span', {class:'leucht'}, 'Attribut'), ', zum Beispiel ', el('code', {}, 'funktion'), '.'),
+      el('p', {}, 'Die Ausprägung eines Attributs bei einem Objekt heißt ', el('span', {class:'leucht'}, 'Attributwert'), ', zum Beispiel ', el('code', {}, '"Pilotin"'), '.'))],
+    ['Abschnitt 2: Objektkarte', () => objektkarte('raj: Crewmitglied', ATTR_CREW, ATTR_CREW.map(a => CREW[1][a]))],
+    ['Abschnitt 3: Klassen', () => el('div', {},
+      el('p', {}, 'Objekte mit denselben Attributen gehören zu einer ', el('span', {class:'leucht'}, 'Klasse'), '. Sie ist der ', el('span', {class:'leucht'}, 'Bauplan'), ' für ihre Objekte.'),
+      el('p', {}, 'Klassennamen beginnen mit einem Großbuchstaben und stehen in der Einzahl: ', el('code', {}, 'Crewmitglied'), ', ', el('code', {}, 'Sonde'), '.'),
+      klassenkarte('Sonde', ATTR_SONDE),
+      el('p', {style:'margin-top:12px'}, el('b', {}, 'Merke: Modellieren. '), 'Welche Attribute eine Klasse bekommt, hängt vom ', el('span', {class:'leucht'}, 'Zweck'), ' ab. Was der Zweck nicht braucht, wird ', el('span', {class:'leucht'}, 'weggelassen'), '.'))],
+  ]),
+
+  logbuchPruefen([
+    ['Wie heißt die Ausprägung eines Attributs bei einem Objekt?', ['Attributwert']],
+    ['Welcher Attributwert steht in Rajs Objektkarte bei geburtsjahr?', ['2158']],
+    ['Wie viele Attribute hat die Klassenkarte Sonde?', ['4', 'vier']],
+  ]),
 
   zuordnen({etikett:'Systemcheck', frage:'Objekt, Klasse, Attribut oder Attributwert?',
     optionen:['Objekt','Klasse','Attribut','Attributwert'],
     paare:[['die Sonde Wanderer','Objekt','Gemeint ist die Sonde selbst, ein einzelnes Ding.'],
-      ['<code>SONDE</code>','Klasse','SONDE ist der Bauplan für alle Sonden.'],
+      ['<code>Sonde</code>','Klasse','Sonde ist der Bauplan für alle Sonden.'],
       ['<code>startjahr</code>','Attribut','startjahr ist eine Eigenschaft, die jede Sonde hat.'],
       ['<code>2183</code>','Attributwert','2183 ist der Wert bei einer bestimmten Sonde.'],
       ['<code>"Ärztin"</code>','Attributwert','"Ärztin" ist der Wert von funktion bei Lena.'],
-      ['<code>CREWMITGLIED</code>','Klasse','CREWMITGLIED ist der Bauplan für alle Crewmitglieder.']],
+      ['<code>Crewmitglied</code>','Klasse','Crewmitglied ist der Bauplan für alle Crewmitglieder.']],
     gut:'Systemcheck bestanden.'}),
 ];
 
@@ -809,10 +903,10 @@ const TYPEN = ['VARCHAR','INTEGER','FLOAT','BOOLEAN','DATE'];
 const TYP_SONDE = {nr:'INTEGER', name:'VARCHAR', ziel:'VARCHAR', startjahr:'INTEGER', aktiv:'BOOLEAN'};
 
 const K2 = [
-  funk('BORDCOMPUTER', [
-    'Klassen verstehe ich jetzt. Speichern kann ich aber nur eines: Tabellen.',
-    'Mach aus deinen Karten eine Tabelle. Dann bekommst du Zugang zum Planetenkatalog der Station.'
-  ], 'Los'),
+  funk('KOMMANDANTIN OKAFOR', [
+    'Gute Arbeit. Der Bordcomputer kennt jetzt unsere Klassen.',
+    'Speichern kann er Daten aber nur in Tabellen. Mach aus den Karten Tabellen, dann bekommst du Zugang zum Planetenkatalog.'
+  ], 'Los', KOMMANDANTIN),
 
   // Objektkarten wandern in die Tabelle
   (b, weiter) => {
@@ -822,13 +916,13 @@ const K2 = [
     function zeichnen(){
       tab.replaceChildren(tabelle(zeilen.length ? ATTR_SONDE : ['&nbsp;','&nbsp;','&nbsp;','&nbsp;'],
         [...zeilen, ...Array(3 - zeilen.length).fill(['','','',''])]));
-      tab.firstChild.insertBefore(el('div', {class:'etikett', style:'padding:8px 11px 0'}, 'Tabelle ' + (zeilen.length ? 'SONDE' : '…')), tab.firstChild.firstChild);
+      tab.firstChild.insertBefore(el('div', {class:'etikett', style:'padding:8px 11px 0'}, 'Tabelle ' + (zeilen.length ? 'Sonde' : '…')), tab.firstChild.firstChild);
     }
     zeichnen();
     const r = el('div', {class:'rueck'});
     const fragen = el('div', {style:'display:none'});
     const karten = drei.map(s => {
-      const k = objektkarte(s.name.toLowerCase() + ': SONDE', ATTR_SONDE, ATTR_SONDE.map(a => s[a]));
+      const k = objektkarte(s.name.toLowerCase() + ': Sonde', ATTR_SONDE, ATTR_SONDE.map(a => s[a]));
       k.style.cursor = 'pointer'; k.title = 'In die Tabelle';
       k.addEventListener('click', () => {
         if (k.dataset.drin) return; k.dataset.drin = 1; k.style.opacity = .3;
@@ -843,7 +937,7 @@ const K2 = [
     const k = el('button', {class:'haupt', onclick: () => {
       const ok = sel.every((x,i) => x.s.value === [s1,s2,s3][i][1]);
       sel.forEach((x,i) => x.s.style.borderColor = x.s.value === [s1,s2,s3][i][1] ? 'var(--gruen)' : 'var(--rot)');
-      if (ok){ rueck(r, true, 'Richtig.'); k.disabled = true; setTimeout(weiter, 900); } else { rueck(r, false, 'Schau in der Tabelle nach: Wo steht Kundschafter, wo steht ziel?'); wackeln(p); }
+      if (ok) erfolg(k, r, 'Richtig.', weiter); else { rueck(r, false, 'Schau in der Tabelle nach: Wo steht Kundschafter, wo steht ziel?'); wackeln(p); }
     }}, 'Prüfen');
     fragen.append(...sel.map(x => el('div', {class:'zeile', style:'justify-content:space-between;padding:6px 0'}, el('span', {}, x.t), x.s)), el('div', {class:'zeile rechts'}, k), r);
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Von der Karte zur Tabelle'),
@@ -855,10 +949,8 @@ const K2 = [
   erkenntnis('Tabelle und Datensatz', () => el('div', {},
     el('p', {}, 'Eine Zeile der Tabelle heißt ', el('span', {class:'leucht'}, 'Datensatz'), '. Er hält alle Attributwerte eines Objekts.'),
     el('p', {}, 'Name der Tabelle und ihre Attribute bilden das ', el('span', {class:'leucht'}, 'Tabellenschema'), ':'),
-    el('pre', {class:'sql'}, 'SONDE(name, ziel, startjahr, aktiv)'))),
+    el('pre', {class:'sql'}, 'Sonde(name, ziel, startjahr, aktiv)'))),
 
-  logbuch('Abschnitt 1', 'Trag ein, was aus Klasse, Attribut und Objekt wird.',
-    'Wie heißt eine Zeile der Tabelle?', ['Datensatz']),
 
   sortieren({etikett:'Datentypen', frage:'Der Bordcomputer muss wissen, welche Art von Wert in einer Spalte steht. Sortiere.',
     mono:true,
@@ -872,25 +964,23 @@ const K2 = [
       {t:'gestartet: 12.05.2179', ziel:'DATE'}],
     gut:'Alle Datentypen richtig.'}),
 
-  // Datentypen für SONDE
+  // Datentypen für Sonde
   (b, weiter) => {
     const r = el('div', {class:'rueck'});
     const s = ATTR_SONDE.map(a => el('select', {}, el('option', {value:''}, '…'), ...TYPEN.map(t => el('option', {value:t}, t))));
     const k = el('button', {class:'haupt', onclick: () => {
       let f = 0;
       s.forEach((x,i) => { const ok = x.value === TYP_SONDE[ATTR_SONDE[i]]; x.style.borderColor = ok ? 'var(--gruen)' : 'var(--rot)'; if (!ok) f++; });
-      if (!f){ rueck(r, true, 'Klassenkarte mit Datentypen gespeichert.'); k.disabled = true; setTimeout(weiter, 1000); }
+      if (!f) erfolg(k, r, 'Klassenkarte mit Datentypen gespeichert.', weiter);
       else { rueck(r, false, s[2].value === 'DATE' ? 'startjahr ist nur eine Jahreszahl, kein ganzes Datum.' : f === 1 ? 'Ein Datentyp stimmt nicht.' : f + ' Datentypen stimmen nicht.'); wackeln(p); }
     }}, 'Speichern');
-    const karte = el('div', {class:'kkarte'}, el('div', {class:'k'}, 'SONDE'), ...ATTR_SONDE.map((a,i) => el('div', {class:'r zeile', style:'gap:8px;flex-wrap:nowrap'}, a + ' : ', s[i])));
+    const karte = el('div', {class:'kkarte'}, el('div', {class:'k'}, 'Sonde'), ...ATTR_SONDE.map((a,i) => el('div', {class:'r zeile', style:'gap:8px;flex-wrap:nowrap'}, a + ' : ', s[i])));
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Datentypen'),
-      el('h2', {}, 'Ergänze die Klassenkarte SONDE um die Datentypen.'), karte,
+      el('h2', {}, 'Ergänze die Klassenkarte Sonde um die Datentypen.'), karte,
       el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
   },
 
-  logbuch('Abschnitt 2', 'Trag die Datentypen und die Klassenkarte mit Datentypen ein.',
-    'Welchen Datentyp hat das Attribut aktiv?', ['BOOLEAN']),
 
   // Primärschlüssel
   (b, weiter) => {
@@ -906,16 +996,17 @@ const K2 = [
         const werte = SONDEN.map(s => String(s[sp])); const doppelt = werte.filter((w,i) => werte.indexOf(w) !== i);
         if (doppelt.length){
           zellen.forEach((z,i) => { if (doppelt.includes(werte[i])) z[j].classList.add('doppelt'); });
-          rueck(r, false, sp === 'name' ? 'Zwei Sonden heißen Kundschafter. Genau das verwirrt mich.' : 'In der Spalte ' + sp + ' kommt ein Wert mehrfach vor.'); wackeln(p);
+          rueck(r, false, sp === 'name' ? 'Zwei Sonden heißen Kundschafter: Der Name ist nicht eindeutig.' : 'In der Spalte ' + sp + ' kommt ein Wert mehrfach vor.'); wackeln(p);
         } else {
           zellen.forEach(z => z[j].classList.add('eindeutig')); th.classList.add('eindeutig');
-          rueck(r, true, 'Jeder Wert kommt nur einmal vor. Damit finde ich jede Sonde sicher.'); setTimeout(weiter, 1500);
+          rueck(r, true, 'Jeder Wert kommt nur einmal vor: Jede Sonde ist eindeutig gekennzeichnet.');
+          if (!p.querySelector('.pkweiter')) p.append(el('div', {class:'zeile rechts pkweiter', style:'margin-top:10px'}, el('button', {class:'haupt', onclick: weiter}, 'Weiter')));
         }
       });
       kopf.append(th);
     });
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Funkstörung'),
-      el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, 'Ich soll Kundschafter zurückrufen. Aber welchen?')),
+      el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'SYSTEMMELDUNG'), 'Befehl „Kundschafter zurückrufen“ nicht ausführbar: Kundschafter ist nicht eindeutig.')),
       el('h2', {}, 'Tippe auf die Spalte, die jede Sonde eindeutig kennzeichnet.'),
       el('div', {class:'tabwrap'}, t), r);
     b.append(p);
@@ -923,17 +1014,15 @@ const K2 = [
 
   erkenntnis('Primärschlüssel', () => el('div', {},
     el('p', {}, 'Ein Attribut, dessen Wert jeden Datensatz eindeutig kennzeichnet, heißt ', el('span', {class:'leucht'}, 'Primärschlüssel'), '. Im Tabellenschema wird er unterstrichen.'),
-    el('pre', {class:'sql', html:'SONDE(<span class="unter">nr</span> : INTEGER, name : VARCHAR, ziel : VARCHAR, startjahr : INTEGER, aktiv : BOOLEAN)'}),
+    el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span> : INTEGER, name : VARCHAR, ziel : VARCHAR, startjahr : INTEGER, aktiv : BOOLEAN)'}),
     el('p', {class:'leise'}, 'Meist ist es eine Nummer: kurz, und sie ändert sich nie.'))),
 
-  logbuch('Abschnitt 3', 'Trag das Tabellenschema von SONDE mit Primärschlüssel ein.',
-    'Welches Attribut ist im Schema unterstrichen?', ['nr']),
 
   zuordnen({etikett:'Wer macht was?', frage:'Ordne die Begriffe zu.',
     oben: () => el('div', {class:'dbms'},
       el('div', {class:'box'}, avatar('#4fd1ff','DU',44), el('div', {}, 'du')), el('div', {class:'pfeil'}, '⇄'),
       el('div', {class:'box'}, computer(44), el('div', {}, 'Bordcomputer-Programm')), el('div', {class:'pfeil'}, '⇄'),
-      el('div', {class:'box db'}, el('div', {}, 'Speicher'), el('small', {}, 'CREWMITGLIED'), el('small', {}, 'SONDE'), el('small', {}, 'PLANET'))),
+      el('div', {class:'box db'}, el('div', {}, 'Speicher'), el('small', {}, 'Crewmitglied'), el('small', {}, 'Sonde'), el('small', {}, 'Planet'))),
     optionen:['Datenbank','Datenbankmanagementsystem (DBMS)','Datenbanksystem','Datensatz','Tabellenschema'],
     paare:[['alle Tabellen mit ihren Daten zusammen','Datenbank'],
       ['das Programm, das die Daten speichert, schützt und auf Anfrage herausgibt','Datenbankmanagementsystem (DBMS)'],
@@ -942,8 +1031,33 @@ const K2 = [
       ['Name der Tabelle mit ihren Attributen','Tabellenschema']],
     gut:'Richtig. Der Bordcomputer ist ein Datenbanksystem.'}),
 
-  logbuch('Abschnitt 4', 'Trag Datenbank, DBMS und Datenbanksystem ein.',
-    'Mit welchen vier Buchstaben kürzt man Datenbankmanagementsystem ab?', ['DBMS']),
+
+  logbuchEintragen('Kapitel 2: Abschnitt 1 bis 4', [
+    ['Abschnitt 1: Von der Klasse zur Tabelle', () => el('div', {},
+      el('p', {}, 'Aus der Klasse wird eine ', el('span', {class:'leucht'}, 'Tabelle'), ', aus jedem Attribut eine ', el('span', {class:'leucht'}, 'Spalte'), ', aus jedem Objekt eine ', el('span', {class:'leucht'}, 'Zeile'), '.'),
+      el('p', {}, 'Eine Zeile einer Tabelle heißt ', el('span', {class:'leucht'}, 'Datensatz'), '. Er enthält alle Attributwerte eines Objekts.'),
+      el('p', {}, 'Der Name der Tabelle mit ihren Attributen heißt ', el('span', {class:'leucht'}, 'Tabellenschema'), ', zum Beispiel ', el('code', {}, 'Sonde(name, ziel, startjahr, aktiv)'), '.'))],
+    ['Abschnitt 2: Datentypen', () => el('div', {},
+      tabelle(['Datentyp', 'Art des Werts', 'Beispiel aus dem Spiel'], [['VARCHAR', 'Text', 'name: "Kundschafter"'], ['INTEGER', 'ganze Zahl', 'startjahr: 2179'],
+        ['FLOAT', 'Kommazahl', 'radius: 0,91'], ['BOOLEAN', 'wahr oder falsch', 'aktiv: wahr'], ['DATE', 'Datum', 'gestartet: 12.05.2179']]),
+      el('p', {class:'leise'}, 'Eine Funkkennung wie 007 ist Text. Als Zahl ginge die 0 vorne verloren.'),
+      klassenkarte('Sonde', ATTR_SONDE.map(a => a + ' : ' + TYP_SONDE[a])))],
+    ['Abschnitt 3: Primärschlüssel', () => el('div', {},
+      el('p', {}, 'Ein Attribut, dessen Wert jeden Datensatz ', el('span', {class:'leucht'}, 'eindeutig'), ' kennzeichnet, heißt ', el('span', {class:'leucht'}, 'Primärschlüssel'), '.'),
+      el('p', {}, 'Im Tabellenschema wird er ', el('span', {class:'leucht'}, 'unterstrichen'), '.'),
+      el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span> : INTEGER, name : VARCHAR, ziel : VARCHAR,\n      startjahr : INTEGER, aktiv : BOOLEAN)'}))],
+    ['Abschnitt 4: Datenbanksystem', () => el('div', {},
+      el('p', {}, 'Alle Tabellen mit ihren Daten zusammen bilden eine ', el('span', {class:'leucht'}, 'Datenbank'), '.'),
+      el('p', {}, 'Das Programm, das die Daten speichert, schützt und auf Anfrage herausgibt, heißt ', el('span', {class:'leucht'}, 'Datenbankmanagementsystem'), ' (DBMS).'),
+      el('p', {}, 'Datenbank und DBMS zusammen sind ein ', el('span', {class:'leucht'}, 'Datenbanksystem'), '.'))],
+  ]),
+
+  logbuchPruefen([
+    ['Wie heißt eine Zeile einer Tabelle?', ['Datensatz']],
+    ['Welchen Datentyp hat das Attribut aktiv?', ['BOOLEAN']],
+    ['Welches Attribut ist im Tabellenschema von Sonde unterstrichen?', ['nr']],
+    ['Mit welchen vier Buchstaben kürzt man Datenbankmanagementsystem ab?', ['DBMS']],
+  ]),
 
   // Tabelle anlegen
   (b, weiter) => {
@@ -966,7 +1080,7 @@ const K2 = [
     function befehl(){
       const sp = [...liste.children].filter(z => z._a.value.trim());
       const zeilen = sp.map(z => '  ' + z._a.value.trim().toLowerCase() + ' ' + (z._t.value || '?') + (z._p.checked ? ' PRIMARY KEY' : ''));
-      return 'CREATE TABLE ' + (name.value.trim().toUpperCase() || '?') + ' (\n' + zeilen.join(',\n') + '\n);';
+      return 'CREATE TABLE ' + (gross(name.value.trim()) || '?') + ' (\n' + zeilen.join(',\n') + '\n);';
     }
     function zeigen(){ vorschau.innerHTML = sqlFarbig(befehl()); }
     name.addEventListener('input', zeigen); zeigen();
@@ -974,19 +1088,19 @@ const K2 = [
       const sp = [...liste.children].filter(z => z._a.value.trim());
       const ist = {}; sp.forEach(z => ist[z._a.value.trim().toLowerCase()] = z);
       const fehler = (t) => { rueck(r, false, t); wackeln(p); };
-      if (name.value.trim().toUpperCase() !== 'SONDE') return fehler('Die Tabelle soll SONDE heißen, wie die Klasse.');
+      if (name.value.trim().toLowerCase() !== 'sonde') return fehler('Die Tabelle soll Sonde heißen, wie die Klasse.');
       for (const a of Object.keys(TYP_SONDE)) if (!ist[a]) return fehler('Es fehlt das Attribut ' + a + '.');
       const extra = Object.keys(ist).find(a => !(a in TYP_SONDE));
-      if (extra) return fehler(extra + ' steht nicht im Tabellenschema von SONDE.');
+      if (extra) return fehler(extra + ' steht nicht im Tabellenschema von Sonde.');
       for (const [a,t] of Object.entries(TYP_SONDE)) if (ist[a]._t.value !== t) return fehler('Der Datentyp von ' + a + ' stimmt nicht.');
       const pks = sp.filter(z => z._p.checked);
       if (pks.length !== 1 || pks[0]._a.value.trim().toLowerCase() !== 'nr') return fehler('Markiere den Primärschlüssel.');
-      try { const d = await datenbank(); d.run('DROP TABLE IF EXISTS SONDE'); d.run(befehl()); }
+      try { const d = await datenbank(); d.run('DROP TABLE IF EXISTS Sonde'); d.run(befehl()); }
       catch(e){ return fehler('Der Bordcomputer meldet: ' + e.message); }
-      rueck(r, true, 'Tabelle SONDE angelegt.'); k.disabled = true; setTimeout(weiter, 1200);
+      erfolg(k, r, 'Tabelle Sonde angelegt.', weiter);
     }}, 'An den Bordcomputer senden');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Datenbanksystem'),
-      el('h2', {}, 'Leg die Tabelle SONDE im Bordcomputer an.'),
+      el('h2', {}, 'Leg die Tabelle Sonde im Bordcomputer an.'),
       el('p', {class:'leise'}, 'Du füllst das Formular aus. Der Bordcomputer schreibt daraus einen Befehl in seiner Sprache SQL.'),
       el('div', {class:'zeile', style:'margin-bottom:10px'}, el('span', {}, 'Tabelle'), name),
       liste, el('div', {class:'zeile', style:'margin-top:8px'}, el('button', {onclick: () => { spalte(); }}, '+ Spalte')),
@@ -1003,7 +1117,7 @@ const K2 = [
       aktiv: el('select', {}, el('option', {value:''}, 'aktiv?'), el('option', {value:'TRUE'}, 'wahr'), el('option', {value:'FALSE'}, 'falsch'))}));
     const vorschau = el('pre', {class:'sql'});
     const q = v => "'" + String(v).trim().replace(/'/g,"''") + "'";
-    function befehle(){ return ein.map((e,i) => 'INSERT INTO SONDE VALUES (' + [i+1, q(e.name.value), q(e.ziel.value), e.startjahr.value.trim() || '?', e.aktiv.value || '?'].join(', ') + ');').join('\n'); }
+    function befehle(){ return ein.map((e,i) => 'INSERT INTO Sonde VALUES (' + [i+1, q(e.name.value), q(e.ziel.value), e.startjahr.value.trim() || '?', e.aktiv.value || '?'].join(', ') + ');').join('\n'); }
     function zeigen(){ vorschau.innerHTML = sqlFarbig(befehle()); }
     ein.forEach(e => Object.values(e).forEach(x => x.addEventListener('input', zeigen))); zeigen();
     const ergebnis = el('div');
@@ -1014,9 +1128,9 @@ const K2 = [
           rueck(r, false, 'Datensatz ' + (i+1) + ' passt nicht zu den Funksprüchen aus Kapitel 1.'); wackeln(p); return; }
       }
       try {
-        const d = await datenbank(); d.run('DELETE FROM SONDE'); d.run(befehle());
-        const res = d.exec('SELECT * FROM SONDE')[0];
-        ergebnis.replaceChildren(el('div', {class:'etikett', style:'margin-top:10px'}, 'Der Bordcomputer zeigt die Tabelle SONDE'),
+        const d = await datenbank(); d.run('CREATE TABLE IF NOT EXISTS Sonde (nr INTEGER PRIMARY KEY, name VARCHAR, ziel VARCHAR, startjahr INTEGER, aktiv BOOLEAN)'); d.run('DELETE FROM Sonde'); d.run(befehle());
+        const res = d.exec('SELECT * FROM Sonde')[0];
+        ergebnis.replaceChildren(el('div', {class:'etikett', style:'margin-top:10px'}, 'Der Bordcomputer zeigt die Tabelle Sonde'),
           tabelle(res.columns, res.values.map(z => z.map((w,j) => res.columns[j] === 'aktiv' ? (w ? 'wahr' : 'falsch') : w))));
       } catch(e){ rueck(r, false, 'Der Bordcomputer meldet: ' + e.message); return; }
       rueck(r, true, 'Drei Datensätze gespeichert.'); k.textContent = 'Weiter'; k.onclick = weiter;
@@ -1041,8 +1155,8 @@ const K2 = [
       else { rueck(r, false, 'Nicht ganz. Zähl noch einmal oder gib auf.'); wackeln(p); }
     };
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Zugang erteilt'),
-      el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, 'Du kannst mit Tabellen umgehen. Hier ist der Planetenkatalog der Station.')),
-      el('pre', {class:'sql', html:'PLANET(<span class="unter">nr</span> : INTEGER, name : VARCHAR, stern : VARCHAR, entfernung : FLOAT, radius : FLOAT, temperatur : INTEGER, umlaufzeit : FLOAT, entdeckt : INTEGER, methode : VARCHAR)'}),
+      el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'SYSTEMMELDUNG'), 'Zugang erteilt: Planetenkatalog der Station.')),
+      el('pre', {class:'sql', html:'Planet(<span class="unter">nr</span> : INTEGER, name : VARCHAR, stern : VARCHAR, entfernung : FLOAT, radius : FLOAT, temperatur : INTEGER, umlaufzeit : FLOAT, entdeckt : INTEGER, methode : VARCHAR)'}),
       el('p', {class:'leise'}, KATALOG.length + ' echte Planeten · entfernung in Lichtjahren · radius in Erdradien (Erde = 1) · temperatur in °C · umlaufzeit in Tagen'),
       tabelle(spalten, KATALOG.map(p => spalten.map(s => p[s])), {lang:true}),
       el('h2', {style:'margin-top:16px'}, 'Wie viele dieser Planeten wurden 2017 entdeckt?'),
@@ -1068,12 +1182,16 @@ const KAPITEL = [
 const CODES = {ORBIT:2};
 
 const buehne = document.getElementById('buehne');
+let zurueckAktion = null;
 function kopf(k, i){
+  const z = document.getElementById('zurueck');
+  z.style.display = k && i > 0 && i < k.schritte.length ? '' : 'none';
   document.getElementById('kaptitel').textContent = k ? 'Kapitel ' + k.nr + ' · ' + k.titel : 'Station ASTRA · 2187';
   const f = document.getElementById('fortschritt'); f.replaceChildren();
   if (k) k.schritte.forEach((_, j) => f.append(el('i', {class: j < i ? 'an' : j === i ? 'jetzt' : ''})));
 }
 function start(){
+  zurueckAktion = null;
   kopf(null);
   const ein = el('input', {placeholder:'Kapitelcode', style:'width:160px;text-transform:uppercase'});
   const r = el('div', {class:'rueck'});
@@ -1095,7 +1213,7 @@ function start(){
         el('div', {class:'nr'}, 'KAPITEL ' + k.nr), el('div', {class:'tt'}, k.titel), el('div', {class:'ut'}, k.schritte ? k.ut : 'folgt'));
     })),
     el('div', {class:'panel'}, el('div', {class:'zeile', style:'justify-content:space-between'},
-      el('div', {class:'zeile', style:'flex-wrap:nowrap'}, el('span', {html:BUCH}), el('div', {}, el('b', {}, 'Logbuch bereithalten.'), el('div', {class:'leise'}, 'Wenn das Buch blinkt, trägst du etwas ein.'))),
+      el('div', {class:'zeile', style:'flex-wrap:nowrap'}, el('span', {html:BUCH}), el('div', {}, el('b', {}, 'Logbuch bereithalten.'), el('div', {class:'leise'}, 'Am Ende jedes Kapitels trägst du alles Wichtige ein.'))),
       el('div', {}, el('div', {class:'zeile'}, ein, el('button', {onclick: code}, 'Freischalten')), r))));
 }
 function kapitel(k){
@@ -1107,7 +1225,8 @@ function kapitel(k){
     if (i >= k.schritte.length) return ende();
     kopf(k, i);
     buehne.replaceChildren();
-    k.schritte[i](buehne, () => { i++; stand.schritt[k.nr] = i; speichern(); zeige(); });
+    zurueckAktion = () => { if (i > 0){ i--; stand.schritt[k.nr] = i; speichern(); zeige(); } };
+    k.schritte[i](buehne, () => { i++; stand.schritt[k.nr] = i; speichern(); zeige(); }, zurueckAktion);
   }
   function ende(){
     stand.fertig[k.nr] = true; stand.schritt[k.nr] = 0;
@@ -1127,6 +1246,8 @@ function kapitel(k){
   }
 }
 document.getElementById('heim').addEventListener('click', start);
+document.getElementById('uebersicht').addEventListener('click', start);
+document.getElementById('zurueck').addEventListener('click', () => { if (zurueckAktion) zurueckAktion(); });
 start();
 </script>
 </body>
