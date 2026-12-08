@@ -97,12 +97,13 @@ code,.code{font-family:var(--mono);font-size:.92em}
 .ausweis{border-radius:14px;padding:12px;background:linear-gradient(135deg,#1a2a5a,#0e1638);border:1px solid #4fd1ff55;display:flex;gap:12px;align-items:center}
 .ausweis dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
 .ausweis dt{color:var(--leise)} .ausweis dd{margin:0;font-weight:650}
-.okarte{font-family:var(--mono);border:2px solid var(--cyan);border-radius:16px;overflow:hidden;background:#0a1430;min-width:250px;display:inline-block;vertical-align:top}
-.okarte .k{padding:7px 12px;border-bottom:2px solid var(--cyan);font-weight:700;color:#bff0ff}
-.okarte .r{padding:6px 12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.kkarte{font-family:var(--mono);border:2px solid var(--amber);border-radius:6px;background:#1a1408;min-width:200px;display:inline-block;vertical-align:top}
-.kkarte .k{padding:7px 12px;border-bottom:2px solid var(--amber);font-weight:700;color:#ffe2a8;text-align:center}
-.kkarte .r{padding:4px 12px}
+.okarte,.kkarte{font-family:var(--mono);min-width:300px;display:inline-block;vertical-align:top;padding-bottom:6px}
+.okarte{border:2px solid var(--cyan);border-radius:16px;overflow:hidden;background:#0a1430}
+.kkarte{border:2px solid var(--amber);border-radius:0;background:#1a1408}
+.okarte .k,.kkarte .k{min-height:42px;display:flex;align-items:center;padding:0 14px;font-weight:700}
+.okarte .k{border-bottom:2px solid var(--cyan);color:#bff0ff}
+.kkarte .k{border-bottom:2px solid var(--amber);color:#ffe2a8}
+.okarte .r,.kkarte .r{min-height:38px;display:flex;align-items:center;gap:8px;padding:0 14px;white-space:nowrap}
 .begriffe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .begriff{border-radius:14px;padding:14px;background:var(--glas2);border-left:4px solid var(--cyan)}
 .begriff b{display:block;font-size:20px;color:#bff0ff;margin-bottom:4px}
@@ -551,7 +552,11 @@ function erfolg(k, r, text, weiter){
   const n = el('button', {class:'haupt', onclick: weiter}, 'Weiter');
   k.replaceWith(n); n.focus();
 }
-// Ziehen und Ablegen mit Maus, Finger oder Stift; Antippen geht weiterhin
+// Ziehen und Ablegen mit Maus, Finger oder Stift; Antippen geht weiterhin.
+// Der Klick, den der Browser nach dem Loslassen schickt, wird verschluckt:
+// sonst wählte er die Kachel unter dem Finger gleich mit aus.
+let nachZiehen = false;
+document.addEventListener('click', ev => { if (nachZiehen){ ev.stopPropagation(); ev.preventDefault(); } }, true);
 function ziehbar(e, ablagen, ablegen){
   e.style.touchAction = 'none';
   e.addEventListener('pointerdown', ev => {
@@ -573,7 +578,7 @@ function ziehbar(e, ablagen, ablegen){
       removeEventListener('pointermove', bewegen); removeEventListener('pointerup', los); removeEventListener('pointercancel', los);
       if (!geist) return;
       geist.remove(); e.style.opacity = ''; if (ueber) ueber.classList.remove('ueber');
-      e._gezogen = true; setTimeout(() => e._gezogen = false, 50);
+      e._gezogen = true; nachZiehen = true; setTimeout(() => { e._gezogen = false; nachZiehen = false; }, 120);
       const z = ziel(m); if (z) ablegen(z, e);
     }
     addEventListener('pointermove', bewegen); addEventListener('pointerup', los); addEventListener('pointercancel', los);
@@ -659,12 +664,12 @@ const CREW = [
   {kurz:'lena', name:'Lena Brandt', funktion:'Ärztin', geburtsjahr:2164, deck:2, farbe:'#5ef2a0', k:'LB'},
 ];
 const SONDEN = [
-  {nr:1, name:'Kundschafter', ziel:'TRAPPIST-1', startjahr:2179, aktiv:true},
-  {nr:2, name:'Leuchtfeuer', ziel:'Proxima Centauri', startjahr:2171, aktiv:false},
-  {nr:3, name:'Wanderer', ziel:'TRAPPIST-1', startjahr:2183, aktiv:true},
-  {nr:4, name:'Kundschafter', ziel:'TOI-700', startjahr:2183, aktiv:true},
-  {nr:5, name:'Echo', ziel:'Ross 128', startjahr:2175, aktiv:false},
-  {nr:6, name:'Nomade', ziel:'LHS 1140', startjahr:2179, aktiv:true},
+  {nr:1, name:'Kepler', ziel:'TRAPPIST-1', startjahr:2179, aktiv:true},
+  {nr:2, name:'Cassini', ziel:'Proxima Centauri', startjahr:2171, aktiv:false},
+  {nr:3, name:'Herschel', ziel:'TRAPPIST-1', startjahr:2183, aktiv:true},
+  {nr:4, name:'Kepler', ziel:'TOI-700', startjahr:2183, aktiv:true},
+  {nr:5, name:'Halley', ziel:'Ross 128', startjahr:2175, aktiv:false},
+  {nr:6, name:'Leavitt', ziel:'LHS 1140', startjahr:2179, aktiv:true},
 ];
 const wahr = v => v ? 'TRUE' : 'FALSE';
 const ATTR_CREW = ['name','funktion','geburtsjahr','deck'];
@@ -751,7 +756,7 @@ const K1 = [
   (b, weiter) => {
     const dinge = [
       ...CREW.map(p => ({t:p.name, art:'c', bild:() => avatar(p.farbe, p.k, 40)})),
-      {t:'Kundschafter', art:'s', bild:() => sonde('#4fd1ff', 40)}, {t:'Leuchtfeuer', art:'s', bild:() => sonde('#ffb547', 40)}, {t:'Wanderer', art:'s', bild:() => sonde('#b48cff', 40)},
+      {t:'Kepler', art:'s', bild:() => sonde('#4fd1ff', 40)}, {t:'Cassini', art:'s', bild:() => sonde('#ffb547', 40)}, {t:'Herschel', art:'s', bild:() => sonde('#b48cff', 40)},
       {t:'Labor', art:'m', bild:() => modul('#4fd1ff', 40)}, {t:'Gewächshaus', art:'m', bild:() => modul('#5ef2a0', 40)}, {t:'Krankenstation', art:'m', bild:() => modul('#ff6b81', 40)}];
     let gewaehlt = null;
     const r = el('div', {class:'rueck'});
@@ -798,6 +803,7 @@ const K1 = [
       }
     }}, 'Weiter');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Inventur'), titel,
+      el('p', {class:'leise', style:'margin:6px 0 0'}, 'Sonden sind unbemannte Raumschiffe, die zu fernen Sternen fliegen und Daten zurückfunken; sie heißen nach berühmten Astronominnen und Astronomen. Module sind die Bauteile der Station.'),
       el('p', {class:'leise', style:'margin:6px 0 0'}, 'Zieh jedes Objekt in eine Gruppe.'), vorrat,
       el('div', {class:'faecher'}, gruppen.map(g => g.f)), el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
@@ -813,13 +819,13 @@ const K1 = [
   // Klassenkarte Sonde modellieren
   (b, weiter) => {
     const funks = [
-      ['Kundschafter', 'Gestartet 2179. Kurs auf TRAPPIST-1. Alle Systeme laufen. Rumpf silbern.'],
-      ['Leuchtfeuer', 'Gestartet 2171 Richtung Proxima Centauri. Seit 2185 kein Signal mehr. Rumpf golden.'],
-      ['Wanderer', 'Gestartet 2183. Kurs auf TRAPPIST-1. Systeme aktiv. Rumpf silbern.']];
+      ['Kepler', 'Gestartet 2179. Kurs auf TRAPPIST-1. Alle Systeme laufen. Rumpf silbern.'],
+      ['Cassini', 'Gestartet 2171 Richtung Proxima Centauri. Seit 2185 kein Signal mehr. Rumpf golden.'],
+      ['Herschel', 'Gestartet 2183. Kurs auf TRAPPIST-1. Systeme aktiv. Rumpf silbern.']];
     const chips = [
       {t:'name', ok:true}, {t:'ziel', ok:true}, {t:'startjahr', ok:true}, {t:'aktiv', ok:true},
       {t:'rumpffarbe', ok:false, tipp:'Die Rumpffarbe braucht der Bordcomputer für seinen Zweck nicht.'},
-      {t:'"Kundschafter"', ok:false, tipp:'"Kundschafter" ist ein Attributwert, kein Attribut.'},
+      {t:'"Kepler"', ok:false, tipp:'"Kepler" ist ein Attributwert, kein Attribut.'},
       {t:'2179', ok:false, tipp:'2179 ist ein Attributwert, kein Attribut.'},
       {t:'Sonde', ok:false, tipp:'Sonde ist der Name der Klasse. Er steht schon oben auf der Karte.'}];
     const r = el('div', {class:'rueck'});
@@ -874,7 +880,7 @@ const K1 = [
 
   zuordnen({etikett:'Systemcheck', frage:'Objekt, Klasse, Attribut oder Attributwert?',
     optionen:['Objekt','Klasse','Attribut','Attributwert'],
-    paare:[['die Sonde Wanderer','Objekt','Gemeint ist die Sonde selbst, ein einzelnes Ding.'],
+    paare:[['die Sonde Herschel','Objekt','Gemeint ist die Sonde selbst, ein einzelnes Ding.'],
       ['<code>Sonde</code>','Klasse','Sonde ist der Bauplan für alle Sonden.'],
       ['<code>startjahr</code>','Attribut','startjahr ist eine Eigenschaft, die jede Sonde hat.'],
       ['<code>2183</code>','Attributwert','2183 ist der Wert bei einer bestimmten Sonde.'],
@@ -897,10 +903,17 @@ async function datenbank(){
 }
 function sqlFarbig(text){
   return text.replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/\b(CREATE TABLE|PRIMARY KEY|INSERT INTO|VALUES|SELECT|FROM|WHERE|INTEGER|VARCHAR|FLOAT|BOOLEAN|DATE|TRUE|FALSE)\b/g, '<span class="kw">$1</span>');
+    .replace(/\b(CREATE TABLE|PRIMARY KEY|INSERT INTO|VALUES|SELECT|FROM|WHERE|String|Integer|Float|Boolean|Date|TRUE|FALSE)\b/g, '<span class="kw">$1</span>');
 }
-const TYPEN = ['VARCHAR','INTEGER','FLOAT','BOOLEAN','DATE'];
-const TYP_SONDE = {nr:'INTEGER', name:'VARCHAR', ziel:'VARCHAR', startjahr:'INTEGER', aktiv:'BOOLEAN'};
+const TYPEN = ['String','Integer','Float','Boolean','Date'];
+const TYP_SONDE = {nr:'Integer', name:'String', ziel:'String', startjahr:'Integer', aktiv:'Boolean'};
+const ATTR_NR = ['nr', ...ATTR_SONDE];
+// Im Spiel stehen Strings in "…" und der Datentyp heißt String. SQLite
+// erwartet '…' und kennt String nicht als Typ: vor dem Ausführen umsetzen.
+function ausfuehrbar(sql){
+  return sql.replace(/"((?:[^"]|"")*)"/g, (m, t) => "'" + t.replace(/""/g, '"').replace(/'/g, "''") + "'")
+    .replace(/\bString\b/g, 'TEXT');
+}
 
 const K2 = [
   funk('KOMMANDANTIN OKAFOR', [
@@ -937,7 +950,7 @@ const K2 = [
     const k = el('button', {class:'haupt', onclick: () => {
       const ok = sel.every((x,i) => x.s.value === [s1,s2,s3][i][1]);
       sel.forEach((x,i) => x.s.style.borderColor = x.s.value === [s1,s2,s3][i][1] ? 'var(--gruen)' : 'var(--rot)');
-      if (ok) erfolg(k, r, 'Richtig.', weiter); else { rueck(r, false, 'Schau in der Tabelle nach: Wo steht Kundschafter, wo steht ziel?'); wackeln(p); }
+      if (ok) erfolg(k, r, 'Richtig.', weiter); else { rueck(r, false, 'Schau in der Tabelle nach: Wo steht Kepler, wo steht ziel?'); wackeln(p); }
     }}, 'Prüfen');
     fragen.append(...sel.map(x => el('div', {class:'zeile', style:'justify-content:space-between;padding:6px 0'}, el('span', {}, x.t), x.s)), el('div', {class:'zeile rechts'}, k), r);
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Von der Karte zur Tabelle'),
@@ -954,29 +967,30 @@ const K2 = [
 
   sortieren({etikett:'Datentypen', frage:'Der Bordcomputer muss wissen, welche Art von Wert in einer Spalte steht. Sortiere.',
     mono:true,
-    faecher:[{id:'VARCHAR', titel:'VARCHAR', sub:'Text'}, {id:'INTEGER', titel:'INTEGER', sub:'ganze Zahl'},
-      {id:'FLOAT', titel:'FLOAT', sub:'Kommazahl'}, {id:'BOOLEAN', titel:'BOOLEAN', sub:'wahr oder falsch'}, {id:'DATE', titel:'DATE', sub:'Datum'}],
-    kacheln:[{t:'name: "Kundschafter"', ziel:'VARCHAR'}, {t:'ziel: "TRAPPIST-1"', ziel:'VARCHAR'},
-      {t:'funkkennung: 007', ziel:'VARCHAR', tipp:'Bei einer Zahl ginge die 0 vorne verloren. Die Funkkennung ist Text.'},
-      {t:'startjahr: 2179', ziel:'INTEGER'}, {t:'crew: 17', ziel:'INTEGER'},
-      {t:'radius: 0,91', ziel:'FLOAT'}, {t:'entfernung: 40,5', ziel:'FLOAT'},
-      {t:'aktiv: wahr', ziel:'BOOLEAN'}, {t:'andockbar: falsch', ziel:'BOOLEAN'},
-      {t:'gestartet: 12.05.2179', ziel:'DATE'}],
+    faecher:[{id:'String', titel:'String', sub:'Text'}, {id:'Integer', titel:'Integer', sub:'ganze Zahl'},
+      {id:'Float', titel:'Float', sub:'Kommazahl'}, {id:'Boolean', titel:'Boolean', sub:'wahr oder falsch'}, {id:'Date', titel:'Date', sub:'Datum'}],
+    kacheln:[{t:'name = "Kepler"', ziel:'String'}, {t:'ziel = "TRAPPIST-1"', ziel:'String'},
+      {t:'funkkennung = "007"', ziel:'String', tipp:'Die Anführungszeichen zeigen: "007" ist Text. Mit einer Funkkennung wird nicht gerechnet, und als Zahl ginge die 0 vorne verloren.'},
+      {t:'startjahr = 2179', ziel:'Integer'}, {t:'crew = 17', ziel:'Integer'},
+      {t:'radius = 0,91', ziel:'Float'}, {t:'entfernung = 40,5', ziel:'Float'},
+      {t:'aktiv = wahr', ziel:'Boolean'}, {t:'andockbar = falsch', ziel:'Boolean'},
+      {t:'gestartet = 12.05.2179', ziel:'Date'}],
     gut:'Alle Datentypen richtig.'}),
 
   // Datentypen für Sonde
   (b, weiter) => {
     const r = el('div', {class:'rueck'});
-    const s = ATTR_SONDE.map(a => el('select', {}, el('option', {value:''}, '…'), ...TYPEN.map(t => el('option', {value:t}, t))));
+    const s = ATTR_NR.map(a => el('select', {}, el('option', {value:''}, '…'), ...TYPEN.map(t => el('option', {value:t}, t))));
     const k = el('button', {class:'haupt', onclick: () => {
       let f = 0;
-      s.forEach((x,i) => { const ok = x.value === TYP_SONDE[ATTR_SONDE[i]]; x.style.borderColor = ok ? 'var(--gruen)' : 'var(--rot)'; if (!ok) f++; });
+      s.forEach((x,i) => { const ok = x.value === TYP_SONDE[ATTR_NR[i]]; x.style.borderColor = ok ? 'var(--gruen)' : 'var(--rot)'; if (!ok) f++; });
       if (!f) erfolg(k, r, 'Klassenkarte mit Datentypen gespeichert.', weiter);
-      else { rueck(r, false, s[2].value === 'DATE' ? 'startjahr ist nur eine Jahreszahl, kein ganzes Datum.' : f === 1 ? 'Ein Datentyp stimmt nicht.' : f + ' Datentypen stimmen nicht.'); wackeln(p); }
+      else { rueck(r, false, s[ATTR_NR.indexOf('startjahr')].value === 'Date' ? 'startjahr ist nur eine Jahreszahl, kein ganzes Datum.' : f === 1 ? 'Ein Datentyp stimmt nicht.' : f + ' Datentypen stimmen nicht.'); wackeln(p); }
     }}, 'Speichern');
-    const karte = el('div', {class:'kkarte'}, el('div', {class:'k'}, 'Sonde'), ...ATTR_SONDE.map((a,i) => el('div', {class:'r zeile', style:'gap:8px;flex-wrap:nowrap'}, a + ' : ', s[i])));
+    const karte = el('div', {class:'kkarte'}, el('div', {class:'k'}, 'Sonde'), ...ATTR_NR.map((a,i) => el('div', {class:'r'}, a + ':', s[i])));
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Datentypen'),
-      el('h2', {}, 'Ergänze die Klassenkarte Sonde um die Datentypen.'), karte,
+      el('h2', {}, 'Ergänze die Klassenkarte Sonde um die Datentypen.'),
+      el('p', {class:'leise'}, 'Jede Sonde bekommt dazu eine Nummer: das Attribut nr.'), karte,
       el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
   },
@@ -996,7 +1010,7 @@ const K2 = [
         const werte = SONDEN.map(s => String(s[sp])); const doppelt = werte.filter((w,i) => werte.indexOf(w) !== i);
         if (doppelt.length){
           zellen.forEach((z,i) => { if (doppelt.includes(werte[i])) z[j].classList.add('doppelt'); });
-          rueck(r, false, sp === 'name' ? 'Zwei Sonden heißen Kundschafter: Der Name ist nicht eindeutig.' : 'In der Spalte ' + sp + ' kommt ein Wert mehrfach vor.'); wackeln(p);
+          rueck(r, false, sp === 'name' ? 'Zwei Sonden heißen Kepler: Der Name ist nicht eindeutig.' : 'In der Spalte ' + sp + ' kommt ein Wert mehrfach vor.'); wackeln(p);
         } else {
           zellen.forEach(z => z[j].classList.add('eindeutig')); th.classList.add('eindeutig');
           rueck(r, true, 'Jeder Wert kommt nur einmal vor: Jede Sonde ist eindeutig gekennzeichnet.');
@@ -1006,7 +1020,7 @@ const K2 = [
       kopf.append(th);
     });
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Funkstörung'),
-      el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'SYSTEMMELDUNG'), 'Befehl „Kundschafter zurückrufen“ nicht ausführbar: Kundschafter ist nicht eindeutig.')),
+      el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'SYSTEMMELDUNG'), 'Befehl „Kepler zurückrufen“ nicht ausführbar: Kepler ist nicht eindeutig.')),
       el('h2', {}, 'Tippe auf die Spalte, die jede Sonde eindeutig kennzeichnet.'),
       el('div', {class:'tabwrap'}, t), r);
     b.append(p);
@@ -1014,23 +1028,27 @@ const K2 = [
 
   erkenntnis('Primärschlüssel', () => el('div', {},
     el('p', {}, 'Ein Attribut, dessen Wert jeden Datensatz eindeutig kennzeichnet, heißt ', el('span', {class:'leucht'}, 'Primärschlüssel'), '. Im Tabellenschema wird er unterstrichen.'),
-    el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span> : INTEGER, name : VARCHAR, ziel : VARCHAR, startjahr : INTEGER, aktiv : BOOLEAN)'}),
+    el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span>: Integer, name: String, ziel: String, startjahr: Integer, aktiv: Boolean)'}),
     el('p', {class:'leise'}, 'Meist ist es eine Nummer: kurz, und sie ändert sich nie.'))),
 
 
-  zuordnen({etikett:'Wer macht was?', frage:'Ordne die Begriffe zu.',
-    oben: () => el('div', {class:'dbms'},
+  erkenntnis('Datenbank und Datenbankmanagementsystem', () => el('div', {},
+    el('div', {class:'dbms'},
       el('div', {class:'box'}, avatar('#4fd1ff','DU',44), el('div', {}, 'du')), el('div', {class:'pfeil'}, '⇄'),
-      el('div', {class:'box'}, computer(44), el('div', {}, 'Bordcomputer-Programm')), el('div', {class:'pfeil'}, '⇄'),
-      el('div', {class:'box db'}, el('div', {}, 'Speicher'), el('small', {}, 'Crewmitglied'), el('small', {}, 'Sonde'), el('small', {}, 'Planet'))),
-    optionen:['Datenbank','Datenbankmanagementsystem (DBMS)','Datenbanksystem','Datensatz','Tabellenschema'],
-    paare:[['alle Tabellen mit ihren Daten zusammen','Datenbank'],
-      ['das Programm, das die Daten speichert, schützt und auf Anfrage herausgibt','Datenbankmanagementsystem (DBMS)'],
-      ['Datenbank und DBMS zusammen','Datenbanksystem'],
-      ['eine Zeile einer Tabelle','Datensatz'],
-      ['Name der Tabelle mit ihren Attributen','Tabellenschema']],
-    gut:'Richtig. Der Bordcomputer ist ein Datenbanksystem.'}),
+      el('div', {class:'box'}, computer(44), el('div', {}, 'Programm'), el('small', {}, 'DBMS')), el('div', {class:'pfeil'}, '⇄'),
+      el('div', {class:'box db'}, el('div', {}, 'Speicher'), el('small', {}, 'Crewmitglied'), el('small', {}, 'Sonde'), el('small', {}, 'Planet'), el('small', {style:'color:var(--leise)'}, 'Datenbank'))),
+    el('p', {}, 'Die ', el('span', {class:'leucht'}, 'Datenbank'), ' sind die gespeicherten Daten: alle Tabellen mit ihren Datensätzen.'),
+    el('p', {}, 'Das ', el('span', {class:'leucht'}, 'Datenbankmanagementsystem'), ' (DBMS) ist das Programm, das die Daten speichert, schützt und auf Anfrage herausgibt.'),
+    el('p', {}, 'Beides zusammen ist ein ', el('span', {class:'leucht'}, 'Datenbanksystem'), '. Der Bordcomputer ist eins.'))),
 
+  zuordnen({etikett:'Systemcheck', frage:'Datenbank oder DBMS: Was ist gemeint?',
+    optionen:['Datenbank','DBMS'],
+    paare:[['Der Sonnensturm hat gelöscht, was gespeichert war. Das Programm lief weiter. Was ging verloren?','Datenbank','Verloren gingen die gespeicherten Daten, das Programm lief ja weiter.'],
+      ['Du fragst: Welche Sonden sind aktiv? Wer sucht die Antwort heraus?','DBMS','Heraussuchen ist eine Tätigkeit. Die erledigt das Programm.'],
+      ['die Tabelle Sonde mit ihren drei Datensätzen','Datenbank','Tabellen mit ihren Daten sind die Datenbank.'],
+      ['Jemand ohne Berechtigung will alle Sonden löschen. Wer verhindert das?','DBMS','Die Daten zu schützen ist Aufgabe des Programms.'],
+      ['Die Station spielt eine neue Version des Programms auf, die Tabellen bleiben. Was wurde ausgetauscht?','DBMS','Die Tabellen bleiben, also wurde das Programm ausgetauscht.']],
+    gut:'Richtig. Daten und Programm zusammen: ein Datenbanksystem.'}),
 
   logbuchEintragen('Kapitel 2: Abschnitt 1 bis 4', [
     ['Abschnitt 1: Von der Klasse zur Tabelle', () => el('div', {},
@@ -1038,14 +1056,14 @@ const K2 = [
       el('p', {}, 'Eine Zeile einer Tabelle heißt ', el('span', {class:'leucht'}, 'Datensatz'), '. Er enthält alle Attributwerte eines Objekts.'),
       el('p', {}, 'Der Name der Tabelle mit ihren Attributen heißt ', el('span', {class:'leucht'}, 'Tabellenschema'), ', zum Beispiel ', el('code', {}, 'Sonde(name, ziel, startjahr, aktiv)'), '.'))],
     ['Abschnitt 2: Datentypen', () => el('div', {},
-      tabelle(['Datentyp', 'Art des Werts', 'Beispiel aus dem Spiel'], [['VARCHAR', 'Text', 'name: "Kundschafter"'], ['INTEGER', 'ganze Zahl', 'startjahr: 2179'],
-        ['FLOAT', 'Kommazahl', 'radius: 0,91'], ['BOOLEAN', 'wahr oder falsch', 'aktiv: wahr'], ['DATE', 'Datum', 'gestartet: 12.05.2179']]),
-      el('p', {class:'leise'}, 'Eine Funkkennung wie 007 ist Text. Als Zahl ginge die 0 vorne verloren.'),
-      klassenkarte('Sonde', ATTR_SONDE.map(a => a + ' : ' + TYP_SONDE[a])))],
+      tabelle(['Datentyp', 'Art des Werts', 'Beispiel aus dem Spiel'], [['String', 'Text', 'name = "Kepler"'], ['Integer', 'ganze Zahl', 'startjahr = 2179'],
+        ['Float', 'Kommazahl', 'radius = 0,91'], ['Boolean', 'wahr oder falsch', 'aktiv = wahr'], ['Date', 'Datum', 'gestartet = 12.05.2179']]),
+      el('p', {class:'leise'}, 'Eine Funkkennung wie "007" ist ein String. Als Zahl ginge die 0 vorne verloren.'),
+      el('p', {}, 'Die Klassenkarte Sonde mit Datentypen steht schon gedruckt in deinem Logbuch.'))],
     ['Abschnitt 3: Primärschlüssel', () => el('div', {},
       el('p', {}, 'Ein Attribut, dessen Wert jeden Datensatz ', el('span', {class:'leucht'}, 'eindeutig'), ' kennzeichnet, heißt ', el('span', {class:'leucht'}, 'Primärschlüssel'), '.'),
       el('p', {}, 'Im Tabellenschema wird er ', el('span', {class:'leucht'}, 'unterstrichen'), '.'),
-      el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span> : INTEGER, name : VARCHAR, ziel : VARCHAR,\n      startjahr : INTEGER, aktiv : BOOLEAN)'}))],
+      el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span>: Integer, name: String, ziel: String,\n      startjahr: Integer, aktiv: Boolean)'}))],
     ['Abschnitt 4: Datenbanksystem', () => el('div', {},
       el('p', {}, 'Alle Tabellen mit ihren Daten zusammen bilden eine ', el('span', {class:'leucht'}, 'Datenbank'), '.'),
       el('p', {}, 'Das Programm, das die Daten speichert, schützt und auf Anfrage herausgibt, heißt ', el('span', {class:'leucht'}, 'Datenbankmanagementsystem'), ' (DBMS).'),
@@ -1054,7 +1072,7 @@ const K2 = [
 
   logbuchPruefen([
     ['Wie heißt eine Zeile einer Tabelle?', ['Datensatz']],
-    ['Welchen Datentyp hat das Attribut aktiv?', ['BOOLEAN']],
+    ['Welchen Datentyp hat das Attribut aktiv?', ['Boolean']],
     ['Welches Attribut ist im Tabellenschema von Sonde unterstrichen?', ['nr']],
     ['Mit welchen vier Buchstaben kürzt man Datenbankmanagementsystem ab?', ['DBMS']],
   ]),
@@ -1095,7 +1113,7 @@ const K2 = [
       for (const [a,t] of Object.entries(TYP_SONDE)) if (ist[a]._t.value !== t) return fehler('Der Datentyp von ' + a + ' stimmt nicht.');
       const pks = sp.filter(z => z._p.checked);
       if (pks.length !== 1 || pks[0]._a.value.trim().toLowerCase() !== 'nr') return fehler('Markiere den Primärschlüssel.');
-      try { const d = await datenbank(); d.run('DROP TABLE IF EXISTS Sonde'); d.run(befehl()); }
+      try { const d = await datenbank(); d.run('DROP TABLE IF EXISTS Sonde'); d.run(ausfuehrbar(befehl())); }
       catch(e){ return fehler('Der Bordcomputer meldet: ' + e.message); }
       erfolg(k, r, 'Tabelle Sonde angelegt.', weiter);
     }}, 'An den Bordcomputer senden');
@@ -1116,8 +1134,8 @@ const K2 = [
       startjahr: el('input', {placeholder:'startjahr', inputmode:'numeric', style:'width:110px'}),
       aktiv: el('select', {}, el('option', {value:''}, 'aktiv?'), el('option', {value:'TRUE'}, 'wahr'), el('option', {value:'FALSE'}, 'falsch'))}));
     const vorschau = el('pre', {class:'sql'});
-    const q = v => "'" + String(v).trim().replace(/'/g,"''") + "'";
-    function befehle(){ return ein.map((e,i) => 'INSERT INTO Sonde VALUES (' + [i+1, q(e.name.value), q(e.ziel.value), e.startjahr.value.trim() || '?', e.aktiv.value || '?'].join(', ') + ');').join('\n'); }
+    const q = v => '"' + String(v).trim().replace(/"/g,'""') + '"';
+    function befehle(){ return ein.map((e,i) => 'INSERT INTO Sonde (nr, name, ziel, startjahr, aktiv) VALUES (' + [i+1, q(e.name.value), q(e.ziel.value), e.startjahr.value.trim() || '?', e.aktiv.value || '?'].join(', ') + ');').join('\n'); }
     function zeigen(){ vorschau.innerHTML = sqlFarbig(befehle()); }
     ein.forEach(e => Object.values(e).forEach(x => x.addEventListener('input', zeigen))); zeigen();
     const ergebnis = el('div');
@@ -1128,16 +1146,16 @@ const K2 = [
           rueck(r, false, 'Datensatz ' + (i+1) + ' passt nicht zu den Funksprüchen aus Kapitel 1.'); wackeln(p); return; }
       }
       try {
-        const d = await datenbank(); d.run('CREATE TABLE IF NOT EXISTS Sonde (nr INTEGER PRIMARY KEY, name VARCHAR, ziel VARCHAR, startjahr INTEGER, aktiv BOOLEAN)'); d.run('DELETE FROM Sonde'); d.run(befehle());
+        const d = await datenbank(); d.run('CREATE TABLE IF NOT EXISTS Sonde (nr INTEGER PRIMARY KEY, name VARCHAR, ziel VARCHAR, startjahr INTEGER, aktiv BOOLEAN)'); d.run('DELETE FROM Sonde'); d.run(ausfuehrbar(befehle()));
         const res = d.exec('SELECT * FROM Sonde')[0];
         ergebnis.replaceChildren(el('div', {class:'etikett', style:'margin-top:10px'}, 'Der Bordcomputer zeigt die Tabelle Sonde'),
           tabelle(res.columns, res.values.map(z => z.map((w,j) => res.columns[j] === 'aktiv' ? (w ? 'wahr' : 'falsch') : w))));
       } catch(e){ rueck(r, false, 'Der Bordcomputer meldet: ' + e.message); return; }
-      rueck(r, true, 'Drei Datensätze gespeichert.'); k.textContent = 'Weiter'; k.onclick = weiter;
+      erfolg(k, r, 'Drei Datensätze gespeichert.', weiter);
     }}, 'Speichern');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Datensätze'),
       el('h2', {}, 'Speichere die drei Sonden aus den Funksprüchen.'),
-      el('p', {class:'leise'}, 'Kundschafter (2179, TRAPPIST-1, aktiv) · Leuchtfeuer (2171, Proxima Centauri, kein Signal) · Wanderer (2183, TRAPPIST-1, aktiv)'),
+      el('p', {class:'leise'}, 'Kepler (2179, TRAPPIST-1, aktiv) · Cassini (2171, Proxima Centauri, kein Signal) · Herschel (2183, TRAPPIST-1, aktiv)'),
       ...ein.map((e,i) => el('div', {class:'zeile', style:'margin:6px 0'}, el('span', {class:'code', style:'width:40px'}, 'nr ' + (i+1)), e.name, e.ziel, e.startjahr, e.aktiv)),
       vorschau, el('div', {class:'zeile rechts'}, k), r, ergebnis);
     b.append(p);
@@ -1156,7 +1174,7 @@ const K2 = [
     };
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Zugang erteilt'),
       el('div', {class:'funk'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'SYSTEMMELDUNG'), 'Zugang erteilt: Planetenkatalog der Station.')),
-      el('pre', {class:'sql', html:'Planet(<span class="unter">nr</span> : INTEGER, name : VARCHAR, stern : VARCHAR, entfernung : FLOAT, radius : FLOAT, temperatur : INTEGER, umlaufzeit : FLOAT, entdeckt : INTEGER, methode : VARCHAR)'}),
+      el('pre', {class:'sql', html:'Planet(<span class="unter">nr</span>: Integer, name: String, stern: String, entfernung: Float, radius: Float, temperatur: Integer, umlaufzeit: Float, entdeckt: Integer, methode: String)'}),
       el('p', {class:'leise'}, KATALOG.length + ' echte Planeten · entfernung in Lichtjahren · radius in Erdradien (Erde = 1) · temperatur in °C · umlaufzeit in Tagen'),
       tabelle(spalten, KATALOG.map(p => spalten.map(s => p[s])), {lang:true}),
       el('h2', {style:'margin-top:16px'}, 'Wie viele dieser Planeten wurden 2017 entdeckt?'),
