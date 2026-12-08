@@ -704,8 +704,8 @@ function tabelle(spalten, zeilen, o={}){
 const K1 = [
   funk('KOMMANDANTIN OKAFOR · STATION ASTRA', [
     'Willkommen auf Station ASTRA. Wir schreiben das Jahr 2187.',
-    'Ein Sonnensturm hat den Datenspeicher des Bordcomputers gelöscht. Crew, Sonden, Module: Alles muss neu erfasst werden.',
-    'Danach suchen wir mit dem Bordcomputer ein Ziel für die nächste Sonde: einen Planeten wie die Erde.'
+    'Unsere Mission: einen Planeten finden, der der Erde ähnelt. Dorthin schicken wir die nächste Sonde.',
+    'Doch ein Sonnensturm hat den Datenspeicher des Bordcomputers gelöscht. Crew, Sonden, Module: Alles muss neu erfasst werden.'
   ], 'Auftrag annehmen', KOMMANDANTIN),
 
   sortieren({etikett:'Crew-Ausweise', frage:'Was steht auf jedem Ausweis gleich, was ist bei jeder Person anders?',
@@ -1203,7 +1203,7 @@ function start(){
   ein.addEventListener('keydown', e => { if (e.key === 'Enter') code(); });
   buehne.replaceChildren(
     el('div', {class:'titel'}, el('div', {class:'etikett'}, 'Station ASTRA · 2187'), el('h1', {}, 'MISSION EXOPLANET'),
-      el('p', {class:'leise'}, 'Finde mit dem Bordcomputer einen Planeten wie die Erde.')),
+      el('p', {class:'leise'}, 'Finde einen Planeten, der der Erde ähnelt.')),
     el('div', {class:'karte-kap'}, KAPITEL.map((k, i) => {
       const offen = k.schritte && stand.frei[k.nr];
       const fertig = stand.fertig[k.nr];
