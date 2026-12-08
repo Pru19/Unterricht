@@ -160,6 +160,8 @@ button.klein{padding:6px 12px;font-size:14px;border-radius:10px;font-weight:600}
 .abschnitt{margin-top:16px;padding-top:12px;border-top:1px solid #ffb54744}
 .abschnitt h3{margin:0 0 8px;color:var(--amber);font-size:16px}
 .abschnitt p{margin:.3em 0}
+textarea.sqlein{width:100%;font-family:var(--mono);font-size:17px;line-height:1.5;background:#020617;color:#c8f5ff;border:1px solid #4fd1ff55;border-radius:12px;padding:12px 14px;min-height:84px;resize:vertical}
+textarea.sqlein:focus{outline:2px solid var(--cyan);outline-offset:1px}
 @media (max-width:640px){
   #fortschritt,#kopf .kap{display:none}
   #kopf{gap:8px;padding:8px 12px}
@@ -1187,17 +1189,205 @@ const K2 = [
 ];
 
 /* ---------------------------------------------------------------
+   KAPITEL 3: Der Bordcomputer (Abfrage als Funktion,
+   Ergebnistabelle, SELECT, FROM, WHERE)
+---------------------------------------------------------------- */
+// Katalog und Sonden in die Datenbank, falls noch nicht da
+async function katalogDB(){
+  const d = await datenbank();
+  d.run('CREATE TABLE IF NOT EXISTS Planet (nr INTEGER PRIMARY KEY, name TEXT, stern TEXT, entfernung REAL, radius REAL, temperatur INTEGER, umlaufzeit REAL, entdeckt INTEGER, methode TEXT)');
+  if (!d.exec('SELECT COUNT(*) FROM Planet')[0].values[0][0]){
+    const st = d.prepare('INSERT INTO Planet VALUES (?,?,?,?,?,?,?,?,?)');
+    for (const p of KATALOG) st.run([p.nr, p.name, p.stern, p.entfernung, p.radius, p.temperatur, p.umlaufzeit, p.entdeckt, p.methode]);
+    st.free();
+  }
+  d.run('CREATE TABLE IF NOT EXISTS Sonde (nr INTEGER PRIMARY KEY, name TEXT, ziel TEXT, startjahr INTEGER, aktiv BOOLEAN)');
+  if (!d.exec('SELECT COUNT(*) FROM Sonde')[0].values[0][0])
+    SONDEN.slice(0, 3).forEach(s => d.run('INSERT INTO Sonde (nr, name, ziel, startjahr, aktiv) VALUES (?,?,?,?,?)', [s.nr, s.name, s.ziel, s.startjahr, s.aktiv ? 1 : 0]));
+  return d;
+}
+// Fehlermeldungen von SQLite in Sätze für die Klasse
+function sqlFehler(e, sql){
+  const m = e.message || String(e);
+  let x;
+  if ((x = m.match(/no such column: (.+)/)))
+    return 'Eine Spalte ' + x[1] + ' gibt es nicht. Tippfehler? Oder ist ' + x[1] + ' ein Text? Dann gehört er in Anführungszeichen: "' + x[1] + '"';
+  if ((x = m.match(/no such table: (.+)/))) return 'Eine Tabelle ' + x[1] + ' gibt es nicht. Es gibt Planet und Sonde.';
+  if (/\d,\d/.test(sql) && /syntax|incomplete/.test(m)) return 'Kommazahlen schreibt SQL mit Punkt: 0.9 statt 0,9.';
+  if (/incomplete input/.test(m)) return 'Die Abfrage ist unvollständig.';
+  if (/syntax error/.test(m)) return 'Das versteht der Bordcomputer nicht. Prüfe Schreibweise und Kommas (' + m.replace(/^.*?near/, 'bei') + ').';
+  return 'SYSTEMMELDUNG: ' + m;
+}
+function ergebnistabelle(res){
+  if (!res.columns.length) return el('p', {class:'leise'}, 'Die Abfrage liefert keine Tabelle.');
+  const zeilen = res.values.slice(0, 200);
+  return el('div', {}, el('div', {class:'etikett', style:'margin-top:12px'}, 'Ergebnistabelle · ' + res.values.length + (res.values.length === 1 ? ' Datensatz' : ' Datensätze')),
+    tabelle(res.columns, zeilen, {lang: res.values.length > 10}));
+}
+// Vergleich mit einer Musterabfrage: gleiche Spalten (Reihenfolge egal), gleiche Datensätze
+function wieMuster(res, d, muster){
+  const soll = d.exec(muster)[0];
+  const ist = res.columns.map(c => c.toLowerCase()), will = soll.columns.map(c => c.toLowerCase());
+  const fehlt = will.find(c => !ist.includes(c));
+  if (fehlt) return 'In der Ergebnistabelle fehlt die Spalte ' + fehlt + '.';
+  const zuviel = ist.find(c => !will.includes(c));
+  if (zuviel) return 'Die Spalte ' + zuviel + ' ist nicht gefragt.';
+  if (res.values.length !== soll.values.length)
+    return 'Die Ergebnistabelle hat ' + res.values.length + ' Datensätze, gesucht sind ' + (res.values.length > soll.values.length ? 'weniger' : 'mehr') + '. Prüfe die Bedingung.';
+  const idx = will.map(c => ist.indexOf(c));
+  const a = res.values.map(z => JSON.stringify(idx.map(i => z[i]))).sort().join('|');
+  const b = soll.values.map(z => JSON.stringify(z)).sort().join('|');
+  return a === b ? true : 'Die Anzahl stimmt, aber nicht dieselben Datensätze. Prüfe die Bedingung.';
+}
+// Konsole: Abfrage schreiben, ausführen, prüfen
+function konsole(o){
+  return (b, weiter) => {
+    const ein = el('textarea', {class:'sqlein', spellcheck:'false', autocapitalize:'off', autocomplete:'off', rows:'3'});
+    ein.value = o.vorgabe || '';
+    const r = el('div', {class:'rueck'});
+    const aus = el('div');
+    let letztes = null;
+    async function ausfuehren(){
+      const d = await katalogDB();
+      try {
+        const res = d.exec(ausfuehrbar(ein.value));
+        letztes = res.length ? res[res.length - 1] : {columns:[], values:[]};
+        aus.replaceChildren(ergebnistabelle(letztes)); r.className = 'rueck'; r.textContent = '';
+        return d;
+      } catch(e){ letztes = null; aus.replaceChildren(); rueck(r, false, sqlFehler(e, ein.value)); return null; }
+    }
+    const los = el('button', {onclick: () => ausfuehren()}, '▶ Ausführen');
+    const k = el('button', {class:'haupt', onclick: () => pruefen()}, 'An die Kommandantin senden');
+    async function pruefen(){
+      const d = await ausfuehren();
+      if (!d){ wackeln(p); return; }
+      const t = wieMuster(letztes, d, o.muster);
+      if (t === true) erfolg(k, r, typeof o.gut === 'function' ? o.gut(letztes) : (o.gut || 'Richtig.'), weiter);
+      else { rueck(r, false, t); wackeln(p); }
+    }
+    ein.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); pruefen(); } });
+    const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, o.etikett || 'Bordcomputer'),
+      o.oben ? o.oben() : null, el('h2', {}, o.frage),
+      o.hinweis ? el('p', {class:'leise'}, o.hinweis) : null,
+      el('div', {class:'konsole'}, ein, el('div', {class:'zeile rechts', style:'margin-top:8px'}, los, k)), r, aus);
+    b.append(p);
+  };
+}
+function dfdAbfrage(){
+  const ein = (x, y, t) => `<rect x="${x-70}" y="${y-24}" width="140" height="48" fill="#F1F5F9" stroke="#1F4E79" stroke-width="2.5"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" fill="#000">${t}</text>`;
+  const pfeil = (x1, y1, x2, y2) => { const w = Math.atan2(y2-y1, x2-x1);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c8d6f0" stroke-width="2.5"/>` +
+      [2.6, -2.6].map(d => `<line x1="${x2}" y1="${y2}" x2="${x2 + 13*Math.cos(w+d)}" y2="${y2 + 13*Math.sin(w+d)}" stroke="#c8d6f0" stroke-width="2.5" stroke-linecap="round"/>`).join(''); };
+  return el('div', {style:'text-align:center;margin:6px 0 10px', html:`<svg viewBox="0 0 440 250" width="440" style="max-width:100%" font-family="system-ui,sans-serif">
+    ${pfeil(110, 54, 190, 106)}${pfeil(330, 54, 250, 106)}${pfeil(220, 160, 220, 196)}
+    ${ein(110, 30, 'Tabelle Planet')}${ein(330, 30, 'Bedingung')}
+    <ellipse cx="220" cy="132" rx="92" ry="28" fill="#FFF4EE" stroke="#F26522" stroke-width="2.5"/><text x="220" y="138" text-anchor="middle" font-size="18" fill="#000">Abfrage</text>
+    <rect x="130" y="198" width="180" height="48" fill="#FBEEF2" stroke="#A50034" stroke-width="2.5"/><text x="220" y="228" text-anchor="middle" font-size="18" fill="#000">Ergebnistabelle</text></svg>`});
+}
+const AUFBAU = '<span class="kw">SELECT</span> name, stern\n<span class="kw">FROM</span> Planet\n<span class="kw">WHERE</span> stern = "TRAPPIST-1";';
+
+const K3 = [
+  funk('KOMMANDANTIN OKAFOR', [
+    'Der Katalog ist geladen: 150 Planeten. Zum Durchblättern sind das zu viele.',
+    'Der Bordcomputer sucht für dich. Du musst ihn nur richtig fragen, in seiner Sprache SQL.'
+  ], 'Los', KOMMANDANTIN),
+
+  erkenntnis('Abfrage', () => el('div', {},
+    dfdAbfrage(),
+    el('p', {}, 'Eine Frage an die Datenbank heißt ', el('span', {class:'leucht'}, 'Abfrage'), '. Sie ist eine Funktion wie in Excel: Eingaben sind eine Tabelle und eine Bedingung, die Ausgabe ist wieder eine Tabelle, die ', el('span', {class:'leucht'}, 'Ergebnistabelle'), '.'))),
+
+  konsole({etikett:'Erste Abfrage',
+    frage:'Führe die Abfrage aus. Ändere sie dann so, dass der Bordcomputer die Tabelle Sonde zeigt.',
+    hinweis:'▶ Ausführen zeigt die Ergebnistabelle. Ist sie richtig, sende sie an die Kommandantin.',
+    vorgabe:'SELECT * FROM Planet;', muster:'SELECT * FROM Sonde',
+    gut:'Richtig: FROM nennt die Tabelle.'}),
+
+  konsole({etikett:'Spalten auswählen',
+    frage:'Diese Abfrage zeigt nur zwei Spalten. Ändere sie: Zeige name und entfernung aller Planeten.',
+    vorgabe:'SELECT name, radius FROM Planet;', muster:'SELECT name, entfernung FROM Planet',
+    gut:'Richtig: SELECT nennt die Spalten.'}),
+
+  erkenntnis('SELECT und FROM', () => el('div', {},
+    el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, entfernung\n<span class="kw">FROM</span> Planet;'}),
+    el('p', {}, el('code', {}, 'SELECT'), ' nennt die Spalten der Ergebnistabelle, ', el('code', {}, '*'), ' steht für alle Spalten. ', el('code', {}, 'FROM'), ' nennt die Tabelle.'),
+    el('p', {}, 'Spalten auswählen heißt ', el('span', {class:'leucht'}, 'Projektion'), '.'))),
+
+  konsole({etikett:'Zeilen auswählen',
+    frage:'Führe die Abfrage aus: Wie viele Planeten umkreisen TRAPPIST-1? Ändere sie dann: Welche Planeten wurden 2017 entdeckt? Zeige name und entdeckt.',
+    vorgabe:'SELECT name, stern FROM Planet WHERE stern = "TRAPPIST-1";', muster:'SELECT name, entdeckt FROM Planet WHERE entdeckt = 2017',
+    gut: res => 'Richtig: ' + res.values.length + ' Planeten. Erinnerst du dich an das mühsame Zählen in Kapitel 2?'}),
+
+  erkenntnis('WHERE', () => el('div', {},
+    el('pre', {class:'sql', html:AUFBAU}),
+    el('p', {}, el('code', {}, 'WHERE'), ' nennt eine Bedingung. In die Ergebnistabelle kommen nur die Datensätze, für die sie wahr ist. Zeilen auswählen heißt ', el('span', {class:'leucht'}, 'Selektion'), '.'),
+    el('p', {}, 'Vergleichen geht wie in Excel: ', el('code', {}, '=  <  >  <=  >=  <>'), ' (ungleich).'),
+    el('p', {}, 'Text steht in Anführungszeichen: ', el('code', {}, '"TRAPPIST-1"'), '. Zahlen ohne, Kommazahlen mit Punkt: ', el('code', {}, '0.9'), '.'))),
+
+  konsole({etikett:'Auftrag 1',
+    frage:'Welche Planeten sind kleiner als die Erde? Zeige name und radius.',
+    hinweis:'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.',
+    vorgabe:'SELECT ', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
+
+  konsole({etikett:'Auftrag 2',
+    frage:'Welche Planeten wurden nicht mit der Transitmethode entdeckt? Zeige name und methode.',
+    vorgabe:'SELECT ', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
+
+  konsole({etikett:'Auftrag 3',
+    frage:'Zeige alle Daten der Planeten, die weniger als 50 Lichtjahre entfernt sind.',
+    vorgabe:'SELECT ', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
+
+  konsole({etikett:'Mission',
+    oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
+      'Für Leben braucht es flüssiges Wasser. Wird es auf einem Planeten 100 °C heiß, ist das Wasser verdampft.')),
+    frage:'Finde alle Planeten mit einer Temperatur unter 100 °C. Zeige name und temperatur.',
+    vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
+    gut: res => res.values.length + ' Planeten, aber viele davon sind eiskalt. Für „über 0 °C und unter 100 °C“ brauchst du zwei Bedingungen auf einmal: Kapitel 4.'}),
+
+  logbuchEintragen('Kapitel 3: Abschnitt 1 bis 4', [
+    ['Abschnitt 1: Abfrage', () => el('div', {}, dfdAbfrage(),
+      el('p', {}, 'Eine ', el('span', {class:'leucht'}, 'Abfrage'), ' ist eine Funktion: Eingaben sind eine Tabelle und eine Bedingung, die Ausgabe ist die ', el('span', {class:'leucht'}, 'Ergebnistabelle'), '.'))],
+    ['Abschnitt 2: Aufbau einer Abfrage', () => el('div', {},
+      el('p', {}, el('code', {}, 'SELECT'), ' nennt die ', el('span', {class:'leucht'}, 'Spalten'), ' der Ergebnistabelle (Projektion), ', el('code', {}, '*'), ' steht für alle Spalten.'),
+      el('p', {}, el('code', {}, 'FROM'), ' nennt die ', el('span', {class:'leucht'}, 'Tabelle'), '.'),
+      el('p', {}, el('code', {}, 'WHERE'), ' nennt die ', el('span', {class:'leucht'}, 'Bedingung'), ': Nur Datensätze, für die sie wahr ist, kommen in die Ergebnistabelle (Selektion).'))],
+    ['Abschnitt 3: Bedingungen', () => el('div', {},
+      tabelle(['Zeichen', 'bedeutet'], [['=', 'gleich'], ['<>', 'ungleich'], ['<', 'kleiner'], ['>', 'größer'], ['<=', 'kleiner oder gleich'], ['>=', 'größer oder gleich']]),
+      el('p', {}, 'Text steht in ', el('span', {class:'leucht'}, 'Anführungszeichen'), ': ', el('code', {}, '"TRAPPIST-1"'), '. Kommazahlen schreibt SQL mit ', el('span', {class:'leucht'}, 'Punkt'), ': ', el('code', {}, '0.9'), '.'))],
+    ['Abschnitt 4: Zwei Abfragen aus der Mission', () => el('div', {},
+      el('p', {}, 'Welche Planeten sind kleiner als die Erde? Zeige name und radius.'),
+      el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, radius <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> radius &lt; 1;'}),
+      el('p', {}, 'Welche Planeten wurden nicht mit der Transitmethode entdeckt? Zeige name und methode.'),
+      el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, methode <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> methode &lt;&gt; "Transit";'}))],
+  ]),
+
+  logbuchPruefen([
+    ['Wie heißt die Tabelle, die eine Abfrage ausgibt?', ['Ergebnistabelle']],
+    ['Welches Schlüsselwort wählt die Zeilen aus?', ['WHERE']],
+    ['Wie schreibt SQL die Zahl zwei Komma fünf?', ['2.5']],
+    ['Welches Schlüsselwort nennt die Spalten der Ergebnistabelle?', ['SELECT']],
+  ]),
+
+  zuordnen({etikett:'Systemcheck', frage:'Was macht die Abfrage: Spalten auswählen, Zeilen auswählen oder beides?',
+    optionen:['nur Spalten (Projektion)', 'nur Zeilen (Selektion)', 'beides', 'keines von beiden'],
+    paare:[['<code>SELECT name FROM Planet</code>', 'nur Spalten (Projektion)', 'Ohne WHERE kommen alle Zeilen.'],
+      ['<code>SELECT * FROM Planet WHERE radius &lt; 1</code>', 'nur Zeilen (Selektion)', '* zeigt alle Spalten.'],
+      ['<code>SELECT name, stern FROM Planet WHERE entdeckt = 2017</code>', 'beides', 'Nur zwei Spalten, und WHERE wählt Zeilen aus.'],
+      ['<code>SELECT * FROM Planet</code>', 'keines von beiden', 'Alle Spalten, alle Zeilen: die ganze Tabelle.']],
+    gut:'Systemcheck bestanden.'}),
+];
+
+/* ---------------------------------------------------------------
    Kapitel und Ablauf
 ---------------------------------------------------------------- */
 const KAPITEL = [
   {nr:1, titel:'Ankunft', ut:'Objekte und Klassen', schritte:K1},
   {nr:2, titel:'Der Katalog', ut:'Tabellen und Datenbanken', schritte:K2},
-  {nr:3, titel:'Der Bordcomputer', ut:'Abfragen mit SQL', schritte:null},
+  {nr:3, titel:'Der Bordcomputer', ut:'Abfragen mit SQL', schritte:K3},
   {nr:4, titel:'Die zweite Erde', ut:'Bedingungen verknüpfen', schritte:null},
   {nr:5, titel:'Landung', ut:'Eigene Expedition', schritte:null},
 ];
 // Kapitelcodes: schalten auf einem anderen Gerät frei (Kapitel ab 2)
-const CODES = {ORBIT:2};
+const CODES = {ORBIT:2, NEBEL:3};
 
 const buehne = document.getElementById('buehne');
 let zurueckAktion = null;
