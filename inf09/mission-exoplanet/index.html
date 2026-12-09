@@ -114,6 +114,13 @@ code,.code{font-family:var(--mono);font-size:.92em}
 .tabwrap{overflow-x:auto;border-radius:12px;border:1px solid var(--linie);margin:8px 0}
 table.daten{border-collapse:collapse;width:100%;font-size:15px}
 table.daten th,table.daten td{padding:7px 11px;border-bottom:1px solid #ffffff14;text-align:left;white-space:nowrap}
+table.daten.eng{font-size:12.5px} table.daten.eng th,table.daten.eng td{padding:6px 7px}
+.mehr{font-size:13px;color:var(--amber);text-align:right;margin-top:6px}
+.tabellen{font-family:var(--mono);font-size:13px;color:var(--leise);margin-top:6px;line-height:1.6}
+.tabellen b{color:#bff0ff;font-weight:600}
+.tipp{margin-top:10px;padding:10px 14px;border-left:3px solid var(--amber);background:#ffb54714;border-radius:8px}
+#nachschlagen-fenster{position:fixed;inset:0;z-index:40;background:#050816e6;overflow:auto;padding:20px 16px}
+#nachschlagen-fenster .innen{max-width:900px;margin:0 auto}
 table.daten th{background:#13224d;color:#bff0ff;font-family:var(--mono);font-weight:600;position:sticky;top:0}
 table.daten td{font-family:var(--mono)}
 table.daten tr:nth-child(even) td{background:#ffffff06}
@@ -149,7 +156,7 @@ pre.sql{font-family:var(--mono);background:#020617;border:1px solid #4fd1ff44;bo
 .dbms .db{border-color:var(--amber)}
 .dbms .db small{display:block;font-family:var(--mono);color:#ffe2a8}
 
-button.klein{padding:6px 12px;font-size:14px;border-radius:10px;font-weight:600}
+button.klein{padding:6px 12px;font-size:14px;border-radius:10px;font-weight:600;white-space:nowrap}
 .kachel.geist{position:fixed;z-index:50;pointer-events:none;margin:0;box-shadow:0 10px 30px #000a;transform:rotate(-2deg)}
 .kachel{touch-action:none}
 .fach.ueber,.kacheln.ueber{background:#4fd1ff22;border-color:var(--cyan)}
@@ -163,7 +170,7 @@ button.klein{padding:6px 12px;font-size:14px;border-radius:10px;font-weight:600}
 textarea.sqlein{width:100%;font-family:var(--mono);font-size:17px;line-height:1.5;background:#020617;color:#c8f5ff;border:1px solid #4fd1ff55;border-radius:12px;padding:12px 14px;min-height:84px;resize:vertical}
 textarea.sqlein:focus{outline:2px solid var(--cyan);outline-offset:1px}
 @media (max-width:640px){
-  #fortschritt,#kopf .kap{display:none}
+  #fortschritt,#kopf .kap,.lang-text{display:none}
   #kopf{gap:8px;padding:8px 12px}
   #kopf .logo{flex:1;font-size:12px;letter-spacing:.08em}
   body{font-size:16px}
@@ -181,6 +188,7 @@ textarea.sqlein:focus{outline:2px solid var(--cyan);outline-offset:1px}
   <div class="kap" id="kaptitel"></div>
   <div id="fortschritt"></div>
   <button class="klein" id="zurueck" title="Einen Schritt zurück" style="display:none">‹ Zurück</button>
+  <button class="klein" id="nachschlagen" title="Schon Erarbeitetes nachschlagen">📓<span class="lang-text"> Nachschlagen</span></button>
   <button class="klein" id="uebersicht" title="Zur Übersicht der Kapitel">Übersicht</button>
 </header>
 <main id="buehne"></main>
@@ -508,15 +516,17 @@ function funk(wer, saetze, knopf, bild){
 }
 // Erkenntnis: Begriffe, die das Spiel aufdeckt
 function erkenntnis(titel, inhalt, knopf){
-  return (b, weiter) => {
+  const schritt = (b, weiter) => {
     b.append(el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Erkenntnis'), el('h2', {}, titel),
       typeof inhalt === 'function' ? inhalt() : el('div', {html: inhalt}),
       el('div', {class:'zeile rechts', style:'margin-top:16px'}, el('button', {class:'haupt', onclick: weiter}, knopf || 'Verstanden'))));
   };
+  schritt.nachschlagen = [[titel, typeof inhalt === 'function' ? inhalt : () => el('div', {html: inhalt})]];
+  return schritt;
 }
 // Logbuch, Teil 1: alles, was einzutragen ist, auf einer Seite
 function logbuchEintragen(titel, abschnitte){
-  return (b, weiter) => {
+  const schritt = (b, weiter) => {
     b.append(el('div', {class:'panel logbuch'},
       el('div', {class:'zeile', style:'align-items:flex-start;flex-wrap:nowrap'}, el('span', {html:BUCH}),
         el('div', {}, el('div', {class:'etikett'}, 'Logbuch'), el('h2', {}, titel),
@@ -524,6 +534,8 @@ function logbuchEintragen(titel, abschnitte){
       ...abschnitte.map(([kopf, inhalt]) => el('div', {class:'abschnitt'}, el('h3', {}, kopf), inhalt())),
       el('div', {class:'zeile rechts', style:'margin-top:16px'}, el('button', {class:'haupt', onclick: weiter}, 'Eingetragen: zur Prüfung'))));
   };
+  schritt.logbuch = abschnitte;
+  return schritt;
 }
 // Logbuch, Teil 2: Kontrollwörter aus dem Eintrag; zurück geht es jederzeit
 function logbuchPruefen(fragen){
@@ -702,7 +714,13 @@ function tabelle(spalten, zeilen, o={}){
   const t = el('table', {class:'daten'});
   t.append(el('tr', {}, ...spalten.map(s => el('th', {html: s}))));
   for (const z of zeilen) t.append(el('tr', {}, ...z.map(w => el('td', {}, w === true ? 'wahr' : w === false ? 'falsch' : w == null ? '' : String(w)))));
-  return el('div', {class:'tabwrap' + (o.lang ? ' lang' : '')}, t);
+  if (spalten.length > 6) t.classList.add('eng');
+  const w = el('div', {class:'tabwrap' + (o.lang ? ' lang' : '')}, t);
+  const hinweis = el('div', {class:'mehr'}, 'Die Tabelle hat weitere Spalten: seitlich scrollen ⇢');
+  hinweis.style.display = 'none';
+  const pruefen = () => { hinweis.style.display = w.scrollWidth > w.clientWidth + 2 ? '' : 'none'; };
+  requestAnimationFrame(pruefen); addEventListener('resize', pruefen);
+  return el('div', {}, hinweis, w);
 }
 
 /* ---------------------------------------------------------------
@@ -1266,13 +1284,25 @@ function konsole(o){
       else { rueck(r, false, t); wackeln(p); }
     }
     ein.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); pruefen(); } });
+    const tipps = el('div');
+    let tippNr = 0;
+    const tippK = el('button', {onclick: () => {
+      if (tippNr < o.tipps.length){ tipps.append(el('div', {class:'tipp'}, '💡 ' + o.tipps[tippNr])); tippNr++; }
+      if (tippNr >= o.tipps.length){ tippK.disabled = true; tippK.textContent = 'Keine weiteren Tipps'; }
+      else tippK.textContent = '💡 Noch ein Tipp';
+    }}, '💡 Tipp');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, o.etikett || 'Bordcomputer'),
       o.oben ? o.oben() : null, el('h2', {}, o.frage),
       o.hinweis ? el('p', {class:'leise'}, o.hinweis) : null,
-      el('div', {class:'konsole'}, ein, el('div', {class:'zeile rechts', style:'margin-top:8px'}, los, k)), r, aus);
+      el('div', {class:'konsole'}, ein, TABELLEN(),
+        el('div', {class:'zeile', style:'margin-top:8px;justify-content:space-between'}, o.tipps ? tippK : el('span'),
+          el('div', {class:'zeile'}, los, k))), tipps, r, aus);
     b.append(p);
   };
 }
+// Die Tabellen der Datenbank mit ihren Spalten, unter jedem Eingabefeld
+const TABELLEN = () => el('div', {class:'tabellen', html:
+  '<b>Planet</b>(nr, name, stern, entfernung, radius, temperatur, umlaufzeit, entdeckt, methode)<br><b>Sonde</b>(nr, name, ziel, startjahr, aktiv)'});
 function dfdAbfrage(){
   const ein = (x, y, t) => `<rect x="${x-70}" y="${y-24}" width="140" height="48" fill="#F1F5F9" stroke="#1F4E79" stroke-width="2.5"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" fill="#000">${t}</text>`;
   const pfeil = (x1, y1, x2, y2) => { const w = Math.atan2(y2-y1, x2-x1);
@@ -1297,13 +1327,15 @@ const K3 = [
     el('p', {}, 'Eine Frage an die Datenbank heißt ', el('span', {class:'leucht'}, 'Abfrage'), '. Sie ist eine Funktion wie in Excel: Eingaben sind eine Tabelle und eine Bedingung, die Ausgabe ist wieder eine Tabelle, die ', el('span', {class:'leucht'}, 'Ergebnistabelle'), '.'))),
 
   konsole({etikett:'Erste Abfrage',
-    frage:'Führe die Abfrage aus. Ändere sie dann so, dass der Bordcomputer die Tabelle Sonde zeigt.',
+    frage:'Führe die Abfrage aus. Ändere sie dann so, dass sie die Tabelle Sonde zeigt.',
+    tipps:['Welches Wort in der Abfrage nennt die Tabelle?', 'Die Tabelle steht hinter FROM.'],
     hinweis:'▶ Ausführen zeigt die Ergebnistabelle. Ist sie richtig, sende sie an die Kommandantin.',
     vorgabe:'SELECT * FROM Planet;', muster:'SELECT * FROM Sonde',
     gut:'Richtig: FROM nennt die Tabelle.'}),
 
   konsole({etikett:'Spalten auswählen',
-    frage:'Diese Abfrage zeigt nur zwei Spalten. Ändere sie: Zeige name und entfernung aller Planeten.',
+    frage:'Ändere die Abfrage so, dass sie name und entfernung aller Planeten zeigt.',
+    tipps:['Führe die Abfrage zuerst aus: Sie zeigt zwei Spalten.', 'Die Spalten stehen hinter SELECT, getrennt durch ein Komma.'],
     vorgabe:'SELECT name, radius FROM Planet;', muster:'SELECT name, entfernung FROM Planet',
     gut:'Richtig: SELECT nennt die Spalten.'}),
 
@@ -1313,7 +1345,8 @@ const K3 = [
     el('p', {}, 'Spalten auswählen heißt ', el('span', {class:'leucht'}, 'Projektion'), '.'))),
 
   konsole({etikett:'Zeilen auswählen',
-    frage:'Führe die Abfrage aus: Wie viele Planeten umkreisen TRAPPIST-1? Ändere sie dann: Welche Planeten wurden 2017 entdeckt? Zeige name und entdeckt.',
+    frage:'Führe die Abfrage aus: Sie zeigt die Planeten des Sterns TRAPPIST-1. Ändere sie dann so, dass sie name und entdeckt aller Planeten zeigt, die 2017 entdeckt wurden.',
+    tipps:['Zwei Dinge ändern sich: die Spalten hinter SELECT und die Bedingung hinter WHERE.', 'Das Jahr der Entdeckung steht in der Spalte entdeckt.', 'Eine Zahl steht ohne Anführungszeichen.'],
     vorgabe:'SELECT name, stern FROM Planet WHERE stern = "TRAPPIST-1";', muster:'SELECT name, entdeckt FROM Planet WHERE entdeckt = 2017',
     gut: res => 'Richtig: ' + res.values.length + ' Planeten. Erinnerst du dich an das mühsame Zählen in Kapitel 2?'}),
 
@@ -1324,22 +1357,26 @@ const K3 = [
     el('p', {}, 'Text steht in Anführungszeichen: ', el('code', {}, '"TRAPPIST-1"'), '. Zahlen ohne, Kommazahlen mit Punkt: ', el('code', {}, '0.9'), '.'))),
 
   konsole({etikett:'Auftrag 1',
-    frage:'Welche Planeten sind kleiner als die Erde? Zeige name und radius.',
+    frage:'Zeige name und radius aller Planeten, die kleiner als die Erde sind.',
+    tipps:['Bau die Abfrage wie die Beispiele: SELECT … FROM … WHERE …', 'Die Größe eines Planeten steht in der Spalte radius.', '„kleiner als“ schreibt man mit <.'],
     hinweis:'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.',
     vorgabe:'SELECT ', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
 
   konsole({etikett:'Auftrag 2',
-    frage:'Welche Planeten wurden nicht mit der Transitmethode entdeckt? Zeige name und methode.',
+    frage:'Zeige name und methode aller Planeten, die nicht mit der Transitmethode entdeckt wurden.',
+    tipps:['Sieh dir die Spalte methode an: SELECT * FROM Planet ausführen und in der Tabelle nach rechts scrollen.', 'Transit ist Text und steht deshalb in Anführungszeichen.', '„nicht gleich“ schreibt man <>.'],
     vorgabe:'SELECT ', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
 
   konsole({etikett:'Auftrag 3',
-    frage:'Zeige alle Daten der Planeten, die weniger als 50 Lichtjahre entfernt sind.',
+    frage:'Zeige alle Spalten der Planeten, die weniger als 50 Lichtjahre entfernt sind.',
+    tipps:['Ein Zeichen steht für alle Spalten.', 'Die Entfernung in Lichtjahren steht in der Spalte entfernung.'],
     vorgabe:'SELECT ', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
 
   konsole({etikett:'Mission',
     oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
       'Für Leben braucht es flüssiges Wasser. Wird es auf einem Planeten 100 °C heiß, ist das Wasser verdampft.')),
-    frage:'Finde alle Planeten mit einer Temperatur unter 100 °C. Zeige name und temperatur.',
+    frage:'Zeige name und temperatur aller Planeten, deren Temperatur unter 100 °C liegt.',
+    tipps:['Die Temperatur in °C steht in der Spalte temperatur.', '„unter 100“ heißt: kleiner als 100.'],
     vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
     gut: res => res.values.length + ' Planeten, aber viele davon sind eiskalt. Für „über 0 °C und unter 100 °C“ brauchst du zwei Bedingungen auf einmal: Kapitel 4.'}),
 
@@ -1354,9 +1391,9 @@ const K3 = [
       tabelle(['Zeichen', 'bedeutet'], [['=', 'gleich'], ['<>', 'ungleich'], ['<', 'kleiner'], ['>', 'größer'], ['<=', 'kleiner oder gleich'], ['>=', 'größer oder gleich']]),
       el('p', {}, 'Text steht in ', el('span', {class:'leucht'}, 'Anführungszeichen'), ': ', el('code', {}, '"TRAPPIST-1"'), '. Kommazahlen schreibt SQL mit ', el('span', {class:'leucht'}, 'Punkt'), ': ', el('code', {}, '0.9'), '.'))],
     ['Abschnitt 4: Zwei Abfragen aus der Mission', () => el('div', {},
-      el('p', {}, 'Welche Planeten sind kleiner als die Erde? Zeige name und radius.'),
+      el('p', {}, 'Zeige name und radius aller Planeten, die kleiner als die Erde sind.'),
       el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, radius <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> radius &lt; 1;'}),
-      el('p', {}, 'Welche Planeten wurden nicht mit der Transitmethode entdeckt? Zeige name und methode.'),
+      el('p', {}, 'Zeige name und methode aller Planeten, die nicht mit der Transitmethode entdeckt wurden.'),
       el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, methode <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> methode &lt;&gt; "Transit";'}))],
   ]),
 
@@ -1399,7 +1436,7 @@ function kopf(k, i){
   if (k) k.schritte.forEach((_, j) => f.append(el('i', {class: j < i ? 'an' : j === i ? 'jetzt' : ''})));
 }
 function start(){
-  zurueckAktion = null;
+  zurueckAktion = null; aktuell = null;
   kopf(null);
   const ein = el('input', {placeholder:'Kapitelcode', style:'width:160px;text-transform:uppercase'});
   const r = el('div', {class:'rueck'});
@@ -1433,6 +1470,7 @@ function kapitel(k){
     if (i >= k.schritte.length) return ende();
     kopf(k, i);
     buehne.replaceChildren();
+    aktuell = {k, i};
     zurueckAktion = () => { if (i > 0){ i--; stand.schritt[k.nr] = i; speichern(); zeige(); } };
     k.schritte[i](buehne, () => { i++; stand.schritt[k.nr] = i; speichern(); zeige(); }, zurueckAktion);
   }
@@ -1453,6 +1491,29 @@ function kapitel(k){
       el('div', {style:'margin-top:12px'}, el('button', {onclick: start}, 'Zur Übersicht'))));
   }
 }
+// Nachschlagen: was schon erarbeitet ist. Fertige Kapitel zeigen ihre
+// Logbuchseite, das laufende Kapitel die Erkenntnisse bis zum jetzigen Schritt.
+let aktuell = null;
+function nachschlagen(){
+  const teile = [];
+  for (const k of KAPITEL){
+    if (!k.schritte || !stand.frei[k.nr]) continue;
+    const fertig = stand.fertig[k.nr], bis = aktuell && aktuell.k === k ? aktuell.i : (stand.schritt[k.nr] || 0) - 1;
+    let abschnitte = [];
+    if (fertig){ const lb = k.schritte.find(f => f.logbuch); if (lb) abschnitte = lb.logbuch; }
+    else k.schritte.slice(0, bis + 1).forEach(f => { if (f.nachschlagen) abschnitte = abschnitte.concat(f.nachschlagen); });
+    if (!abschnitte.length) continue;
+    teile.push(el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Kapitel ' + k.nr), el('h2', {}, k.titel),
+      ...abschnitte.map(([kopf, inhalt]) => el('div', {class:'abschnitt'}, el('h3', {}, kopf), inhalt()))));
+  }
+  const zu = el('button', {class:'haupt', onclick: () => f.remove()}, 'Schließen');
+  const f = el('div', {id:'nachschlagen-fenster'}, el('div', {class:'innen'},
+    el('div', {class:'zeile', style:'justify-content:space-between'}, el('h2', {style:'margin:0'}, '📓 Nachschlagen'), zu),
+    teile.length ? teile : el('p', {class:'leise'}, 'Noch nichts erarbeitet.'),
+    el('div', {class:'zeile rechts'}, el('button', {onclick: () => f.remove()}, 'Schließen'))));
+  document.body.append(f);
+}
+document.getElementById('nachschlagen').addEventListener('click', nachschlagen);
 document.getElementById('heim').addEventListener('click', start);
 document.getElementById('uebersicht').addEventListener('click', start);
 document.getElementById('zurueck').addEventListener('click', () => { if (zurueckAktion) zurueckAktion(); });
