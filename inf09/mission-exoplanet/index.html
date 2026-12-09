@@ -115,6 +115,7 @@ code,.code{font-family:var(--mono);font-size:.92em}
 table.daten{border-collapse:collapse;width:100%;font-size:15px}
 table.daten th,table.daten td{padding:7px 11px;border-bottom:1px solid #ffffff14;text-align:left;white-space:nowrap}
 table.daten.eng{font-size:12.5px} table.daten.eng th,table.daten.eng td{padding:6px 7px}
+.auftrag{font-weight:650;font-size:18px;color:#bff0ff;margin:-4px 0 10px}
 .mehr{font-size:13px;color:var(--amber);text-align:right;margin-top:6px}
 .tabellen{font-family:var(--mono);font-size:13px;color:var(--leise);margin-top:6px;line-height:1.6}
 .tabellen b{color:#bff0ff;font-weight:600}
@@ -1293,6 +1294,7 @@ function konsole(o){
     }}, '💡 Tipp');
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, o.etikett || 'Bordcomputer'),
       o.oben ? o.oben() : null, el('h2', {}, o.frage),
+      o.auftrag ? el('p', {class:'auftrag'}, '→ ' + o.auftrag) : null,
       o.hinweis ? el('p', {class:'leise'}, o.hinweis) : null,
       el('div', {class:'konsole'}, ein, TABELLEN(),
         el('div', {class:'zeile', style:'margin-top:8px;justify-content:space-between'}, o.tipps ? tippK : el('span'),
@@ -1345,7 +1347,8 @@ const K3 = [
     el('p', {}, 'Spalten auswählen heißt ', el('span', {class:'leucht'}, 'Projektion'), '.'))),
 
   konsole({etikett:'Zeilen auswählen',
-    frage:'Führe die Abfrage aus: Sie zeigt die Planeten des Sterns TRAPPIST-1. Ändere sie dann so, dass sie name und entdeckt aller Planeten zeigt, die 2017 entdeckt wurden.',
+    frage:'Welche Planeten wurden 2017 entdeckt?',
+    auftrag:'Führe zuerst die Abfrage aus: Sie zeigt die Planeten des Sterns TRAPPIST-1. Ändere sie dann und zeige dafür name und entdeckt.',
     tipps:['Zwei Dinge ändern sich: die Spalten hinter SELECT und die Bedingung hinter WHERE.', 'Das Jahr der Entdeckung steht in der Spalte entdeckt.', 'Eine Zahl steht ohne Anführungszeichen.'],
     vorgabe:'SELECT name, stern FROM Planet WHERE stern = "TRAPPIST-1";', muster:'SELECT name, entdeckt FROM Planet WHERE entdeckt = 2017',
     gut: res => 'Richtig: ' + res.values.length + ' Planeten. Erinnerst du dich an das mühsame Zählen in Kapitel 2?'}),
@@ -1357,25 +1360,25 @@ const K3 = [
     el('p', {}, 'Text steht in Anführungszeichen: ', el('code', {}, '"TRAPPIST-1"'), '. Zahlen ohne, Kommazahlen mit Punkt: ', el('code', {}, '0.9'), '.'))),
 
   konsole({etikett:'Auftrag 1',
-    frage:'Zeige name und radius aller Planeten, die kleiner als die Erde sind.',
+    frage:'Welche Planeten sind kleiner als die Erde?', auftrag:'Zeige dafür name und radius.',
     tipps:['Bau die Abfrage wie die Beispiele: SELECT … FROM … WHERE …', 'Die Größe eines Planeten steht in der Spalte radius.', '„kleiner als“ schreibt man mit <.'],
     hinweis:'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.',
     vorgabe:'SELECT ', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
 
   konsole({etikett:'Auftrag 2',
-    frage:'Zeige name und methode aller Planeten, die nicht mit der Transitmethode entdeckt wurden.',
+    frage:'Welche Planeten wurden nicht mit der Transitmethode entdeckt?', auftrag:'Zeige dafür name und methode.',
     tipps:['Sieh dir die Spalte methode an: SELECT * FROM Planet ausführen und in der Tabelle nach rechts scrollen.', 'Transit ist Text und steht deshalb in Anführungszeichen.', '„nicht gleich“ schreibt man <>.'],
     vorgabe:'SELECT ', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
 
   konsole({etikett:'Auftrag 3',
-    frage:'Zeige alle Spalten der Planeten, die weniger als 50 Lichtjahre entfernt sind.',
+    frage:'Welche Planeten sind weniger als 50 Lichtjahre entfernt?', auftrag:'Zeige dafür alle Spalten.',
     tipps:['Ein Zeichen steht für alle Spalten.', 'Die Entfernung in Lichtjahren steht in der Spalte entfernung.'],
     vorgabe:'SELECT ', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
 
   konsole({etikett:'Mission',
     oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
       'Für Leben braucht es flüssiges Wasser. Wird es auf einem Planeten 100 °C heiß, ist das Wasser verdampft.')),
-    frage:'Zeige name und temperatur aller Planeten, deren Temperatur unter 100 °C liegt.',
+    frage:'Auf welchen Planeten ist es kälter als 100 °C?', auftrag:'Zeige dafür name und temperatur.',
     tipps:['Die Temperatur in °C steht in der Spalte temperatur.', '„unter 100“ heißt: kleiner als 100.'],
     vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
     gut: res => res.values.length + ' Planeten, aber viele davon sind eiskalt. Für „über 0 °C und unter 100 °C“ brauchst du zwei Bedingungen auf einmal: Kapitel 4.'}),
@@ -1391,9 +1394,9 @@ const K3 = [
       tabelle(['Zeichen', 'bedeutet'], [['=', 'gleich'], ['<>', 'ungleich'], ['<', 'kleiner'], ['>', 'größer'], ['<=', 'kleiner oder gleich'], ['>=', 'größer oder gleich']]),
       el('p', {}, 'Text steht in ', el('span', {class:'leucht'}, 'Anführungszeichen'), ': ', el('code', {}, '"TRAPPIST-1"'), '. Kommazahlen schreibt SQL mit ', el('span', {class:'leucht'}, 'Punkt'), ': ', el('code', {}, '0.9'), '.'))],
     ['Abschnitt 4: Zwei Abfragen aus der Mission', () => el('div', {},
-      el('p', {}, 'Zeige name und radius aller Planeten, die kleiner als die Erde sind.'),
+      el('p', {}, 'Welche Planeten sind kleiner als die Erde? Zeige dafür name und radius.'),
       el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, radius <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> radius &lt; 1;'}),
-      el('p', {}, 'Zeige name und methode aller Planeten, die nicht mit der Transitmethode entdeckt wurden.'),
+      el('p', {}, 'Welche Planeten wurden nicht mit der Transitmethode entdeckt? Zeige dafür name und methode.'),
       el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, methode <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> methode &lt;&gt; "Transit";'}))],
   ]),
 
