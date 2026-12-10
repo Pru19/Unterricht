@@ -66,6 +66,58 @@ code,.code{font-family:var(--mono);font-size:.92em}
 .funk .text p{margin:.2em 0 .6em}
 .funk .wer{font-family:var(--mono);color:var(--amber);font-size:13px;letter-spacing:.1em}
 
+/* Missionsleiste über jedem Schritt */
+.mleiste{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 14px;
+  border-radius:14px;background:var(--glas);border:1px solid var(--linie);font-size:14px}
+.mleiste .mziel{color:var(--leise)}
+.mleiste .mziel b{color:var(--text)}
+.etappen{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.etappen .et{padding:3px 10px;border-radius:999px;border:1px solid var(--linie);color:var(--leise);white-space:nowrap}
+.etappen .et.fertig{border-color:var(--gruen);color:var(--gruen)}
+.etappen .et.jetzt{border-color:var(--cyan);color:var(--nacht);background:var(--cyan);font-weight:700}
+.etappen .pf{color:var(--leise)}
+/* Missionstafel auf der Startseite und am Kapitelende */
+.tafel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}
+.tafel .st{padding:12px;border-radius:14px;border:1px solid var(--linie);background:#ffffff08;text-align:center}
+.tafel .st .ic{font-size:28px}
+.tafel .st .tt{font-weight:800}
+.tafel .st .sub{font-size:13px;color:var(--leise)}
+.tafel .st .zu{font-size:13px;margin-top:4px}
+.tafel .st.fertig{border-color:var(--gruen)}
+.tafel .st.fertig .zu{color:var(--gruen)}
+.tafel .st.jetzt{border-color:var(--cyan);box-shadow:0 0 18px #4fd1ff33}
+.tafel .st.jetzt .zu{color:var(--cyan)}
+.tafel .st.offen{opacity:.55}
+.missionsstand{margin:14px auto 4px;max-width:560px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--linie);background:#ffffff08}
+.missionsstand p{margin:.25em 0}
+/* Landesequenz */
+.lande{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.lande span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--linie);color:var(--leise)}
+.lande span.fertig{border-color:var(--gruen);color:var(--gruen)}
+.lande span.jetzt{border-color:var(--amber);color:var(--amber);font-weight:700}
+.landeszene{width:100%;border-radius:16px;display:block;background:#000}
+.telemetrie{font-family:var(--mono);font-size:15px;color:var(--cyan);min-height:3.2em;margin-top:10px;white-space:pre-line}
+/* Urkunde */
+.urkunde{text-align:center;border:2px solid var(--amber);border-radius:22px;padding:26px 22px;
+  background:radial-gradient(600px 300px at 50% 0%,#ffb54722,transparent 70%),var(--glas)}
+.urkunde h1{letter-spacing:.2em;margin:.2em 0;color:var(--amber)}
+.urkunde .gross{font-size:24px;font-weight:800;margin:.3em 0}
+.urkunde .orbs{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.urkunde .orbs i{width:34px;height:34px;border-radius:50%;box-shadow:inset -6px -5px 10px #0009}
+.urkunde .liste{display:inline-block;text-align:left;margin:8px 0}
+.urkunde .liste p{margin:.3em 0}
+.urkunde input{text-align:center;font-size:20px;width:min(100%,360px)}
+.urkunde .bericht{text-align:left;max-width:560px;margin:12px auto;padding:10px 14px;border-radius:12px;border:1px solid var(--linie)}
+@media print{
+  html,body{background:#fff !important;color:#000}
+  #sterne,#kopf,.nodruck{display:none !important}
+  .urkunde{border-color:#b36b00;background:#fff;color:#000}
+  .urkunde h1,.urkunde .etikett{color:#b36b00}
+  .urkunde input{border:none;border-bottom:1px solid #000;color:#000;background:#fff;box-shadow:none;outline:none;border-radius:0}
+  .urkunde .bericht{border-color:#999}
+  .urkunde .leise{color:#444}
+}
+
 /* Startseite */
 .titel{text-align:center;padding:20px 0 4px}
 .karte-kap{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:10px}
@@ -122,7 +174,8 @@ table.daten.eng{font-size:12.5px} table.daten.eng th,table.daten.eng td{padding:
 .tipp{margin-top:10px;padding:10px 14px;border-left:3px solid var(--amber);background:#ffb54714;border-radius:8px}
 #nachschlagen-fenster{position:fixed;inset:0;z-index:40;background:#050816e6;overflow:auto;padding:20px 16px}
 #nachschlagen-fenster .innen{max-width:900px;margin:0 auto}
-table.daten th{background:#13224d;color:#bff0ff;font-family:var(--mono);font-weight:600;position:sticky;top:0}
+table.daten th{background:#13224d;color:#bff0ff;font-family:var(--mono);font-weight:600;position:sticky;top:0;vertical-align:top}
+table.daten th .einheit{display:block;font-family:system-ui,sans-serif;font-weight:400;font-size:12px;color:var(--leise)}
 table.daten td{font-family:var(--mono)}
 table.daten tr:nth-child(even) td{background:#ffffff06}
 table.daten th.klick{cursor:pointer}
@@ -171,9 +224,14 @@ button.klein{padding:6px 12px;font-size:14px;border-radius:10px;font-weight:600;
 textarea.sqlein{width:100%;font-family:var(--mono);font-size:17px;line-height:1.5;background:#020617;color:#c8f5ff;border:1px solid #4fd1ff55;border-radius:12px;padding:12px 14px;min-height:84px;resize:vertical}
 textarea.sqlein:focus{outline:2px solid var(--cyan);outline-offset:1px}
 @media (max-width:640px){
+  .mleiste .mziel{display:none}
+  .tafel{grid-template-columns:1fr}
+  .tafel .st{display:flex;align-items:center;gap:10px;text-align:left}
   #fortschritt,#kopf .kap,.lang-text{display:none}
   #kopf{gap:8px;padding:8px 12px}
-  #kopf .logo{flex:1;font-size:12px;letter-spacing:.08em}
+  #kopf .logo{flex:1;font-size:10px;letter-spacing:.06em;white-space:normal;line-height:1.15;min-width:0}
+  #kopf .logo span{display:block}
+  #kopf button.klein{padding:6px 9px;font-size:13px}
   body{font-size:16px}
   .panel{padding:16px}
   .funk .text{font-size:17px}
@@ -189,6 +247,7 @@ textarea.sqlein:focus{outline:2px solid var(--cyan);outline-offset:1px}
   <div class="kap" id="kaptitel"></div>
   <div id="fortschritt"></div>
   <button class="klein" id="zurueck" title="Einen Schritt zurück" style="display:none">‹ Zurück</button>
+  <button class="klein" id="vor" title="Wieder vor bis dorthin, wo du warst" style="display:none">Weiter ›</button>
   <button class="klein" id="nachschlagen" title="Schon Erarbeitetes nachschlagen">📓<span class="lang-text"> Nachschlagen</span></button>
   <button class="klein" id="uebersicht" title="Zur Übersicht der Kapitel">Übersicht</button>
 </header>
@@ -443,6 +502,11 @@ const SPEICHER = 'mission-exoplanet-1';
 let stand = {schritt:{}, fertig:{}, frei:{1:true}};
 try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.schritt) stand = s; } catch(e){}
 function speichern(){ try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch(e){} }
+// Eingaben je Schritt, damit sie nach „Zurück“ noch dastehen. schrittKey setzt
+// kapitel() unmittelbar, bevor ein Schritt gezeichnet wird.
+let schrittKey = null;
+function gemerkt(key){ return key && stand.eingaben ? stand.eingaben[key] : null; }
+function merk(key, wert){ if (!key) return; stand.eingaben = stand.eingaben || {}; stand.eingaben[key] = wert; speichern(); }
 
 /* ---------------------------------------------------------------
    Bilder
@@ -492,8 +556,9 @@ const ORBS = ['radial-gradient(circle at 30% 30%,#9fe7ff,#1b6fb3 60%,#08223f)',
    Bausteine für Schritte
 ---------------------------------------------------------------- */
 // Funkspruch mit Schreibmaschine; Klick zeigt alles sofort
-function funk(wer, saetze, knopf, bild){
+function funk(wer, saetzeOderF, knopf, bild){
   return (b, weiter) => {
+    const saetze = typeof saetzeOderF === 'function' ? saetzeOderF() : saetzeOderF;
     const text = el('div', {class:'text'});
     const k = el('button', {class:'haupt', onclick: weiter}, knopf || 'Weiter');
     k.style.visibility = 'hidden';
@@ -541,6 +606,7 @@ function logbuchEintragen(titel, abschnitte){
 // Logbuch, Teil 2: Kontrollwörter aus dem Eintrag; zurück geht es jederzeit
 function logbuchPruefen(fragen){
   return (b, weiter, zurueck) => {
+    const key = schrittKey, alt = gemerkt(key);
     const r = el('div', {class:'rueck'});
     const felder = fragen.map(([frage, antworten]) => {
       const ein = el('input', {placeholder:'aus deinem Logbuch', autocomplete:'off', style:'width:220px'});
@@ -551,14 +617,16 @@ function logbuchPruefen(fragen){
     function pruefen(){
       let f = 0;
       felder.forEach(x => { const ok = x.antworten.map(norm).includes(norm(x.ein.value)); x.ein.style.borderColor = ok ? 'var(--gruen)' : 'var(--rot)'; if (!ok) f++; });
-      if (!f) erfolg(k, r, 'Logbuch bestätigt.', weiter);
+      if (!f){ merk(key, felder.map(x => x.ein.value)); erfolg(k, r, 'Logbuch bestätigt.', weiter); }
       else { rueck(r, false, (f === 1 ? 'Ein Eintrag passt' : f + ' Einträge passen') + ' noch nicht. Schau in deinem Logbuch nach oder geh zurück zur Seite davor.'); wackeln(p); }
     }
     const p = el('div', {class:'panel logbuch'},
       el('div', {class:'etikett'}, 'Logbuch · Prüfung'), el('h2', {}, 'Beantworte mit deinem Logbuch.'),
       ...felder.map(x => el('div', {class:'zeile', style:'justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff12'}, el('div', {style:'flex:1;min-width:200px;font-weight:600'}, x.frage), x.ein)),
       el('div', {class:'zeile', style:'justify-content:space-between;margin-top:14px'}, el('button', {onclick: zurueck}, '‹ Zurück zum Eintrag'), k), r);
-    b.append(p); felder[0].ein.focus();
+    b.append(p);
+    if (alt){ felder.forEach((x, i) => { x.ein.value = alt[i] || ''; x.ein.style.borderColor = 'var(--gruen)'; }); rueck(r, true, 'Schon bestätigt. Weiter geht es oben mit „Weiter ›“.'); }
+    else felder[0].ein.focus();
   };
 }
 // Nach dem Lösen: Rückmeldung stehen lassen, weiter erst auf Klick
@@ -652,6 +720,7 @@ function sortieren(o){
 // Zuordnen mit Auswahllisten
 function zuordnen(o){
   return (b, weiter) => {
+    const key = schrittKey, alt = gemerkt(key);
     const r = el('div', {class:'rueck'});
     const zeilen = o.paare.map(([links, richtig, tipp]) => {
       const s = el('select', {}, el('option', {value:''}, 'wählen …'), ...mischen(o.optionen).map(x => el('option', {value:x}, x)));
@@ -661,12 +730,13 @@ function zuordnen(o){
     const k = el('button', {class:'haupt', onclick: () => {
       const falsch = zeilen.filter(z => z.s.value !== z.richtig);
       zeilen.forEach(z => z.s.style.borderColor = z.s.value === z.richtig ? 'var(--gruen)' : (z.s.value ? 'var(--rot)' : ''));
-      if (!falsch.length) erfolg(k, r, o.gut || 'Alles richtig!', weiter);
+      if (!falsch.length){ merk(key, zeilen.map(z => z.s.value)); erfolg(k, r, o.gut || 'Alles richtig!', weiter); }
       else { const t = falsch.find(z => z.s.value && z.tipp); rueck(r, false, t ? t.tipp : (falsch.length === 1 ? 'Eine Zuordnung stimmt noch nicht.' : falsch.length + ' Zuordnungen stimmen noch nicht.')); wackeln(p); }
     }}, 'Prüfen');
     const p = el('div', {class:'panel'}, o.etikett ? el('div', {class:'etikett'}, o.etikett) : null, el('h2', {}, o.frage),
       o.oben ? o.oben() : null, ...zeilen.map(z => z.z), el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
     b.append(p);
+    if (alt){ zeilen.forEach((z, i) => { z.s.value = alt[i] || ''; z.s.style.borderColor = 'var(--gruen)'; }); rueck(r, true, 'Schon gelöst. Weiter geht es oben mit „Weiter ›“.'); }
   };
 }
 
@@ -683,7 +753,7 @@ const SONDEN = [
   {nr:2, name:'Cassini', ziel:'Proxima Centauri', startjahr:2171, aktiv:false},
   {nr:3, name:'Herschel', ziel:'TRAPPIST-1', startjahr:2183, aktiv:true},
   {nr:4, name:'Kepler', ziel:'TOI-700', startjahr:2183, aktiv:true},
-  {nr:5, name:'Halley', ziel:'Ross 128', startjahr:2175, aktiv:false},
+  {nr:5, name:'Halley', ziel:'TRAPPIST-1', startjahr:2175, aktiv:false},
   {nr:6, name:'Leavitt', ziel:'LHS 1140', startjahr:2179, aktiv:true},
 ];
 const wahr = v => v ? 'TRUE' : 'FALSE';
@@ -711,9 +781,16 @@ function objektkarte(kopf, attribute, werte){
   return el('div', {class:'okarte'}, el('div', {class:'k'}, kopf),
     ...attribute.map((a,i) => el('div', {class:'r'}, a + ' = ' + wertText(werte[i]))));
 }
+// Einheit in der zweiten Kopfzeile: Spalten des Katalogs, auch in MIN(…), MAX(…), AVG(…), SUM(…)
+const EINHEITEN = {entfernung:'in Lichtjahren', radius:'in Erdradien', temperatur:'in °C', umlaufzeit:'in Tagen'};
+function einheit(spalte){
+  const m = String(spalte).trim().match(/^(?:(?:min|max|avg|sum)\(\s*)?(\w+)\s*\)?$/i);
+  const e = m && EINHEITEN[m[1].toLowerCase()];
+  return e ? '<span class="einheit">' + e + '</span>' : '';
+}
 function tabelle(spalten, zeilen, o={}){
   const t = el('table', {class:'daten'});
-  t.append(el('tr', {}, ...spalten.map(s => el('th', {html: s}))));
+  t.append(el('tr', {}, ...spalten.map(s => el('th', {html: s + einheit(s)}))));
   for (const z of zeilen) t.append(el('tr', {}, ...z.map(w => el('td', {}, w === true ? 'wahr' : w === false ? 'falsch' : w == null ? '' : String(w)))));
   if (spalten.length > 6) t.classList.add('eng');
   const w = el('div', {class:'tabwrap' + (o.lang ? ' lang' : '')}, t);
@@ -725,13 +802,73 @@ function tabelle(spalten, zeilen, o={}){
 }
 
 /* ---------------------------------------------------------------
+   Die Mission: drei Etappen, die das ganze Spiel über sichtbar sind
+---------------------------------------------------------------- */
+const kandidat = () => stand.kandidat || 'TRAPPIST-1 e';
+const ETAPPEN = [
+  {titel:'Bordcomputer retten', kap:[1, 2, 3], sub:'Kapitel 1 bis 3', ic:'🛠️'},
+  {titel:'Zweite Erde finden', kap:[4], sub:'Kapitel 4', ic:'🔭'},
+  {titel:'Landen', kap:[5], sub:'Kapitel 5', ic:'🚀'}];
+const SYSTEME = {1:'Klassen', 2:'Tabellen', 3:'Sprache SQL'};
+// je Kapitel: was danach erreicht ist, was als Nächstes kommt
+const ZIELE = {
+  1: () => ['Erstes System online: Der Bordcomputer kennt wieder seine Klassen.', 'Daten in Tabellen speichern und den Planetenkatalog laden.'],
+  2: () => ['Zweites System online: Der Planetenkatalog ist geladen.', 'Dem Bordcomputer Fragen stellen, in seiner Sprache SQL.'],
+  3: () => ['Bordcomputer gerettet: Er versteht wieder Abfragen.', 'Im Katalog die zweite Erde finden.'],
+  4: () => ['Zweite Erde gefunden: ' + kandidat() + '. Die Sonde Kepler ist unterwegs.', 'Kepler sicher auf ' + kandidat() + ' landen.'],
+  5: () => ['Gelandet auf ' + kandidat() + '. Mission erfüllt.', null]};
+const etappeFertig = e => e.kap.every(n => stand.fertig[n]);
+const etappeJetzt = () => ETAPPEN.findIndex(e => !etappeFertig(e));
+function etappenleiste(nr){
+  const jetzt = nr ? ETAPPEN.findIndex(e => e.kap.includes(nr)) : etappeJetzt();
+  const teile = [];
+  ETAPPEN.forEach((e, i) => {
+    if (i) teile.push(el('span', {class:'pf'}, '›'));
+    const f = etappeFertig(e);
+    teile.push(el('span', {class:'et' + (i === jetzt ? ' jetzt' : f ? ' fertig' : '')}, (f && i !== jetzt ? '✓ ' : '') + e.titel));
+  });
+  return el('div', {class:'etappen'}, ...teile);
+}
+// schmale Leiste über jedem Schritt eines Kapitels
+function missionsleiste(k){
+  const e = ETAPPEN.find(x => x.kap.includes(k.nr));
+  const detail = SYSTEME[k.nr] ? ' · System ' + k.nr + ' von 3: ' + SYSTEME[k.nr] : '';
+  return el('div', {class:'mleiste'},
+    el('span', {class:'mziel', html:'🎯 <b>Mission:</b> eine zweite Erde finden und dort landen · Etappe ' + (ETAPPEN.indexOf(e) + 1) + ' von 3' + detail}),
+    etappenleiste(k.nr));
+}
+// große Tafel: Startseite und Kapitelende
+function missionstafel(){
+  const jetzt = etappeJetzt();
+  return el('div', {class:'tafel'}, ...ETAPPEN.map((e, i) => {
+    const f = etappeFertig(e), z = i === jetzt;
+    let zu = f ? '✓ erreicht' : z ? 'läuft' : 'noch gesperrt';
+    if (!f && i === 0) zu += ' · ' + e.kap.filter(n => stand.fertig[n]).length + ' von 3 Systemen online';
+    return el('div', {class:'st' + (f ? ' fertig' : z ? ' jetzt' : ' offen')},
+      el('div', {class:'ic'}, e.ic), el('div', {}, el('div', {class:'tt'}, e.titel), el('div', {class:'sub'}, e.sub), el('div', {class:'zu'}, zu)));
+  }));
+}
+// Landesequenz in Kapitel 5: fünf Systeme, je eines pro Abfrage
+const LANDESYSTEME = ['Navigation', 'Sternkarte', 'Funk', 'Messgeräte', 'Heizung'];
+function landeleiste(system, text){
+  return () => {
+    const nr = LANDESYSTEME.indexOf(system);
+    return el('div', {},
+      el('div', {class:'lande'}, ...LANDESYSTEME.map((s, i) => el('span', {class: i < nr ? 'fertig' : i === nr ? 'jetzt' : ''}, (i < nr ? '✓ ' : '') + s))),
+      el('div', {class:'funk', style:'margin-bottom:10px'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'LANDEEINHEIT KEPLER · ' + system.toUpperCase()), text)));
+  };
+}
+const zahl = x => String(x).replace('.', ',').replace('-', '−');
+
+/* ---------------------------------------------------------------
    KAPITEL 1: Ankunft (Objekt, Attribut, Attributwert, Klasse)
 ---------------------------------------------------------------- */
 const K1 = [
   funk('KOMMANDANTIN OKAFOR · STATION ASTRA', [
     'Willkommen auf Station ASTRA. Wir schreiben das Jahr 2187.',
-    'Unsere Mission: einen Planeten finden, der der Erde ähnelt. Dorthin schicken wir die nächste Sonde.',
-    'Doch ein Sonnensturm hat den Datenspeicher des Bordcomputers gelöscht. Crew, Sonden, Module: Alles muss neu erfasst werden.'
+    'Unsere Mission: eine <b>zweite Erde</b> finden und dort eine Sonde <b>landen</b>.',
+    'Doch ein Sonnensturm hat den Datenspeicher des Bordcomputers gelöscht. Ohne Bordcomputer keine Suche.',
+    'Erste Etappe: den Bordcomputer retten. Drei Systeme müssen wieder laufen. Wir fangen mit dem ersten an: Crew, Sonden, Module, alles muss neu erfasst werden.'
   ], 'Auftrag annehmen', KOMMANDANTIN),
 
   sortieren({etikett:'Crew-Ausweise', frage:'Was steht auf jedem Ausweis gleich, was ist bei jeder Person anders?',
@@ -885,11 +1022,14 @@ const K1 = [
       el('p', {}, 'Ein ', el('span', {class:'leucht'}, 'Objekt'), ' ist eine einzelne Person oder ein einzelnes Ding, zum Beispiel die Pilotin Mia Torres.'),
       el('p', {}, 'Eine Eigenschaft, die alle Objekte dieser Art haben, heißt ', el('span', {class:'leucht'}, 'Attribut'), ', zum Beispiel ', el('code', {}, 'funktion'), '.'),
       el('p', {}, 'Die Ausprägung eines Attributs bei einem Objekt heißt ', el('span', {class:'leucht'}, 'Attributwert'), ', zum Beispiel ', el('code', {}, '"Pilotin"'), '.'))],
-    ['Abschnitt 2: Objektkarte', () => objektkarte('raj: Crewmitglied', ATTR_CREW, ATTR_CREW.map(a => CREW[1][a]))],
+    ['Abschnitt 2: Objektkarte', () => el('div', {}, el('p', {}, 'Lege die Objektkarte von Raj Patel an.'),
+      loesung(objektkarte('raj: Crewmitglied', ATTR_CREW, ATTR_CREW.map(a => CREW[1][a])), 'die Objektkarte'),
+      el('p', {class:'leise'}, 'Text steht in Anführungszeichen, Zahlen nicht.'))],
     ['Abschnitt 3: Klassen', () => el('div', {},
       el('p', {}, 'Objekte mit denselben Attributen gehören zu einer ', el('span', {class:'leucht'}, 'Klasse'), '. Sie ist der ', el('span', {class:'leucht'}, 'Bauplan'), ' für ihre Objekte.'),
       el('p', {}, 'Klassennamen beginnen mit einem Großbuchstaben und stehen in der Einzahl: ', el('code', {}, 'Crewmitglied'), ', ', el('code', {}, 'Sonde'), '.'),
-      klassenkarte('Sonde', ATTR_SONDE),
+      el('p', {}, 'Lege die Klassenkarte für die Sonden an.'),
+      loesung(klassenkarte('Sonde', ATTR_SONDE), 'die Klassenkarte'),
       el('p', {style:'margin-top:12px'}, el('b', {}, 'Merke: Modellieren. '), 'Welche Attribute eine Klasse bekommt, hängt vom ', el('span', {class:'leucht'}, 'Zweck'), ' ab. Was der Zweck nicht braucht, wird ', el('span', {class:'leucht'}, 'weggelassen'), '.'))],
   ]),
 
@@ -924,7 +1064,7 @@ async function datenbank(){
 }
 function sqlFarbig(text){
   return text.replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/\b(CREATE TABLE|PRIMARY KEY|INSERT INTO|VALUES|SELECT|FROM|WHERE|String|Integer|Float|Boolean|Date|TRUE|FALSE)\b/g, '<span class="kw">$1</span>');
+    .replace(/\b(CREATE TABLE|PRIMARY KEY|INSERT INTO|VALUES|SELECT|FROM|WHERE|AND|OR|NOT|ORDER BY|ASC|DESC|DISTINCT|LIKE|AS|COUNT|MIN|MAX|AVG|SUM|String|Integer|Float|Boolean|Date|TRUE|FALSE)\b/g, '<span class="kw">$1</span>');
 }
 const TYPEN = ['String','Integer','Float','Boolean','Date'];
 const TYP_SONDE = {nr:'Integer', name:'String', ziel:'String', startjahr:'Integer', aktiv:'Boolean'};
@@ -938,8 +1078,9 @@ function ausfuehrbar(sql){
 
 const K2 = [
   funk('KOMMANDANTIN OKAFOR', [
-    'Gute Arbeit. Der Bordcomputer kennt jetzt unsere Klassen.',
-    'Speichern kann er Daten aber nur in Tabellen. Mach aus den Karten Tabellen, dann bekommst du Zugang zum Planetenkatalog.'
+    'Gute Arbeit. Das erste System läuft: Der Bordcomputer kennt wieder unsere Klassen.',
+    'Für die Suche nach der zweiten Erde brauchen wir den Planetenkatalog. Speichern kann der Bordcomputer Daten aber nur in Tabellen.',
+    'Mach aus den Karten Tabellen, dann bekommst du Zugang zum Katalog. Das ist System Nummer zwei.'
   ], 'Los', KOMMANDANTIN),
 
   // Objektkarten wandern in die Tabelle
@@ -1084,7 +1225,8 @@ const K2 = [
     ['Abschnitt 3: Primärschlüssel', () => el('div', {},
       el('p', {}, 'Ein Attribut, dessen Wert jeden Datensatz ', el('span', {class:'leucht'}, 'eindeutig'), ' kennzeichnet, heißt ', el('span', {class:'leucht'}, 'Primärschlüssel'), '.'),
       el('p', {}, 'Im Tabellenschema wird er ', el('span', {class:'leucht'}, 'unterstrichen'), '.'),
-      el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span>: Integer, name: String, ziel: String,\n      startjahr: Integer, aktiv: Boolean)'}))],
+      el('p', {}, 'Schreibe das Tabellenschema von Sonde mit Datentypen und Primärschlüssel auf.'),
+      loesung(el('pre', {class:'sql', html:'Sonde(<span class="unter">nr</span>: Integer, name: String, ziel: String,\n      startjahr: Integer, aktiv: Boolean)'}), 'das Tabellenschema'))],
     ['Abschnitt 4: Datenbanksystem', () => el('div', {},
       el('p', {}, 'Alle Tabellen mit ihren Daten zusammen bilden eine ', el('span', {class:'leucht'}, 'Datenbank'), '.'),
       el('p', {}, 'Das Programm, das die Daten speichert, schützt und auf Anfrage herausgibt, heißt ', el('span', {class:'leucht'}, 'Datenbankmanagementsystem'), ' (DBMS).'),
@@ -1221,21 +1363,162 @@ async function katalogDB(){
     st.free();
   }
   d.run('CREATE TABLE IF NOT EXISTS Sonde (nr INTEGER PRIMARY KEY, name TEXT, ziel TEXT, startjahr INTEGER, aktiv BOOLEAN)');
-  if (!d.exec('SELECT COUNT(*) FROM Sonde')[0].values[0][0])
-    SONDEN.slice(0, 3).forEach(s => d.run('INSERT INTO Sonde (nr, name, ziel, startjahr, aktiv) VALUES (?,?,?,?,?)', [s.nr, s.name, s.ziel, s.startjahr, s.aktiv ? 1 : 0]));
+  // Ab Kapitel 3 stehen alle sechs Sonden darin; die drei aus Kapitel 2 bleiben, wie sie eingegeben wurden
+  SONDEN.forEach(s => d.run('INSERT OR IGNORE INTO Sonde (nr, name, ziel, startjahr, aktiv) VALUES (?,?,?,?,?)', [s.nr, s.name, s.ziel, s.startjahr, s.aktiv ? 1 : 0]));
   return d;
 }
 // Fehlermeldungen von SQLite in Sätze für die Klasse
+const SCHEMA = {
+  Planet: ['nr', 'name', 'stern', 'entfernung', 'radius', 'temperatur', 'umlaufzeit', 'entdeckt', 'methode'],
+  Sonde: ['nr', 'name', 'ziel', 'startjahr', 'aktiv']
+};
+const SPALTEN = [...new Set(Object.values(SCHEMA).flat())];
+const SCHLUESSEL = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'ORDER', 'BY', 'ASC', 'DESC', 'DISTINCT',
+  'LIKE', 'AS', 'COUNT', 'MIN', 'MAX', 'AVG', 'SUM', 'TRUE', 'FALSE'];
+function abstand(a, b){
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1),
+        i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1] ? d[i-2][j-2] + 1 : 99);
+  return d[a.length][b.length];
+}
+// das ähnlichste Wort der Liste, wenn es nah genug liegt
+function aehnlich(w, liste){
+  let best = null, bd = 99;
+  for (const s of liste){ const k = abstand(w.toLowerCase(), s.toLowerCase()); if (k < bd){ bd = k; best = s; } }
+  return best && bd > 0 && bd <= (best.length > 5 ? 2 : 1) ? best : null;
+}
+function aehnlicheSpalte(w){ return aehnlich(w.replace(/^.*\./, ''), SPALTEN); }
+
+// Rückmeldung zu einer Abfrage, die nicht ausgeführt werden konnte. Erst wird
+// der Aufbau der Abfrage geprüft, weil SQLite einen fehlenden Teil oft an
+// einer ganz anderen Stelle bemerkt (ohne FROM: „no such column“), dann die
+// Meldung von SQLite selbst.
 function sqlFehler(e, sql){
   const m = e.message || String(e);
+  const roh = sql.trim().replace(/;\s*$/, '');
+  // Text in Anführungszeichen ausblenden, damit er nicht als Befehl gilt
+  const t = roh.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '"…"');
+  const gross = t.toUpperCase();
+  const woerter = t.match(/[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*/g) || [];
+  const hat = w => new RegExp('\\b' + w + '\\b', 'i').test(t);
+  const pos = w => gross.search(new RegExp('\\b' + w + '\\b'));
   let x;
-  if ((x = m.match(/no such column: (.+)/)))
-    return 'Eine Spalte ' + x[1] + ' gibt es nicht. Tippfehler? Oder ist ' + x[1] + ' ein Text? Dann gehört er in Anführungszeichen: "' + x[1] + '"';
-  if ((x = m.match(/no such table: (.+)/))) return 'Eine Tabelle ' + x[1] + ' gibt es nicht. Es gibt Planet und Sonde.';
-  if (/\d,\d/.test(sql) && /syntax|incomplete/.test(m)) return 'Kommazahlen schreibt SQL mit Punkt: 0.9 statt 0,9.';
+
+  if (!roh) return 'Schreib zuerst eine Abfrage.';
+  if (/^"[^"]*$|^'[^']*$/.test(roh.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '').replace(/[^"']/g, '')) || /unrecognized token: "?['"]/.test(m))
+    return 'Ein Anführungszeichen ist nicht geschlossen. Text steht immer zwischen zwei Anführungszeichen: "TRAPPIST-1".';
+
+  // deutsche Wörter und vertippte Befehle
+  const deutsch = {UND:'AND', ODER:'OR', NICHT:'NOT', WO:'WHERE', AUS:'FROM', WAEHLE:'SELECT', 'WÄHLE':'SELECT', SORTIERE:'ORDER BY', ALS:'AS'};
+  for (const w of woerter){
+    const W = w.toUpperCase();
+    if (deutsch[W]) return 'Der Bordcomputer versteht nur englische Befehle: ' + w + ' heißt ' + deutsch[W] + '.';
+  }
+  for (const w of woerter){
+    const W = w.toUpperCase();
+    if (SCHLUESSEL.includes(W) || SPALTEN.includes(w.toLowerCase()) || SCHEMA[w] || W.length < 4) continue;
+    const k = aehnlich(W, SCHLUESSEL.filter(s => s.length >= 4));
+    if (k && !aehnlicheSpalte(w) && !aehnlich(w, Object.keys(SCHEMA))) return 'Meinst du ' + k + ' statt ' + w + '?';
+  }
+
+  // Aufbau: SELECT … FROM … WHERE … ORDER BY …
+  if (!/^SELECT\b/.test(gross)) return 'Eine Abfrage beginnt immer mit SELECT.';
+  if (/^SELECT\s+(DISTINCT\s+)?FROM\b/.test(gross) || /^SELECT\s*$/.test(gross))
+    return 'Hinter SELECT fehlen die Spalten, die du sehen willst, zum Beispiel name oder * für alle.';
+  if (!hat('FROM')) return 'Es fehlt FROM: Sag dem Bordcomputer, aus welcher Tabelle die Daten kommen, zum Beispiel FROM Planet.';
+  if (hat('WHERE') && pos('WHERE') < pos('FROM')) return 'Die Reihenfolge stimmt nicht: Erst kommt FROM mit der Tabelle, dann WHERE mit der Bedingung.';
+  if (hat('ORDER') && hat('WHERE') && pos('ORDER') < pos('WHERE')) return 'ORDER BY steht ganz am Ende, hinter der Bedingung mit WHERE.';
+  if (hat('ORDER') && !/\bORDER\s+BY\b/.test(gross)) return 'Sortieren heißt in SQL ORDER BY, mit BY.';
+  if (/\bFROM\s*$/.test(gross)) return 'Hinter FROM fehlt die Tabelle: Planet oder Sonde.';
+  if (/\bWHERE\s*$/.test(gross)) return 'Hinter WHERE fehlt die Bedingung, zum Beispiel radius < 1.';
+  if (/\b(AND|OR|NOT)\s*$/.test(gross)) return 'Hinter ' + gross.match(/\b(AND|OR|NOT)\s*$/)[1] + ' fehlt noch eine Bedingung.';
+  if (/\bBY\s*$/.test(gross)) return 'Hinter ORDER BY fehlt die Spalte, nach der sortiert wird.';
+  if (/\bDISTINCT\b/.test(gross) && !/^SELECT\s+DISTINCT\b/.test(gross)) return 'DISTINCT steht direkt hinter SELECT: SELECT DISTINCT stern FROM Planet.';
+  if (/,\s*FROM\b/.test(gross)) return 'Vor FROM steht ein Komma zu viel. Kommas stehen nur zwischen den Spalten.';
+  if (/\bSELECT\s*,/.test(gross)) return 'Hinter SELECT steht ein Komma zu viel.';
+  if (/\d,\d/.test(t)) return 'Kommazahlen schreibt SQL mit Punkt: 0.9 statt 0,9.';
+  if (/\bLIKE\s+(?!")/i.test(t)) return 'Das Muster hinter LIKE ist ein Text und gehört in Anführungszeichen: LIKE "Kepler%".';
+  if (/\bWHERE\b[^]*,/.test(t.replace(/\b(COUNT|MIN|MAX|AVG|SUM)\s*\([^)]*\)/gi, '')) && !/\bORDER\s+BY\b[^]*,/.test(gross))
+    return 'Mehrere Bedingungen verbindest du mit AND oder OR, nicht mit einem Komma.';
+  if ((x = gross.match(/\b(COUNT|MIN|MAX|AVG|SUM)\b(?!\s*\()/))) return x[1] + ' braucht Klammern um die Spalte: ' + x[1] + (x[1] === 'COUNT' ? '(*)' : '(radius)') + '.';
+  const auf = (t.match(/\(/g) || []).length, zu = (t.match(/\)/g) || []).length;
+  if (auf > zu) return 'Eine Klammer ist geöffnet, aber nicht geschlossen.';
+  if (zu > auf) return 'Eine Klammer ist geschlossen, die nie geöffnet wurde.';
+  if ((x = gross.match(/\b(AND|OR)\s*(<>|<=|>=|=|<|>)/))) return 'Hinter ' + x[1] + ' braucht die Bedingung wieder ihre Spalte: radius > 0.8 AND radius < 1.25.';
+  if (/=<|=>/.test(t)) return 'Kleiner gleich schreibt SQL als <=, größer gleich als >=.';
+  if (/≤|≥/.test(t)) return 'Kleiner gleich schreibt SQL als <=, größer gleich als >=.';
+  if (/≠|!==/.test(t)) return 'Ungleich schreibt SQL als <>.';
+
+  // Tabelle und Spalten
+  const tab = (roh.match(/\bFROM\s+([\wÄÖÜäöüß]+)/i) || [])[1];
+  if ((x = m.match(/no such table: (.+)/))){
+    const k = aehnlich(x[1], Object.keys(SCHEMA));
+    return 'Eine Tabelle ' + x[1] + ' gibt es nicht. ' + (k ? 'Meinst du ' + k + '?' : 'Es gibt Planet und Sonde.');
+  }
+  if ((x = m.match(/no such column: (wahr|falsch)$/i))) return 'Wahrheitswerte schreibt SQL als TRUE und FALSE.';
+  if ((x = m.match(/no such column: (.+)/))){
+    const w = x[1].replace(/^.*\./, ''), lw = w.toLowerCase();
+    const andere = Object.keys(SCHEMA).find(n => n !== tab && SCHEMA[n].includes(lw));
+    if (tab && SCHEMA[tab] && andere) return 'Die Spalte ' + w + ' gibt es nur in der Tabelle ' + andere + '. Dafür brauchst du FROM ' + andere + '.';
+    const k = aehnlich(w, tab && SCHEMA[tab] ? SCHEMA[tab] : SPALTEN);
+    if (k) return 'Eine Spalte ' + w + ' gibt es nicht. Meinst du ' + k + '?';
+    // ganzes Wort aus der Eingabe, auch mit Bindestrich: TRAPPIST-1
+    const ganz = (roh.match(new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\w-]*', 'i')) || [w])[0];
+    if (new RegExp('(=|<>|LIKE)\\s*' + ganz.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(roh))
+      return ganz + ' ist ein Text und gehört deshalb in Anführungszeichen: "' + ganz + '".';
+    return 'Eine Spalte ' + w + ' gibt es in der Tabelle ' + (tab || 'Planet') + ' nicht. Ihre Spalten sind: ' + (SCHEMA[tab] || SPALTEN).join(', ') + '.';
+  }
+  if (/misuse of aggregate/.test(m)) return 'COUNT, MIN, MAX und AVG stehen hinter SELECT, nicht in der Bedingung hinter WHERE.';
   if (/incomplete input/.test(m)) return 'Die Abfrage ist unvollständig.';
-  if (/syntax error/.test(m)) return 'Das versteht der Bordcomputer nicht. Prüfe Schreibweise und Kommas (' + m.replace(/^.*?near/, 'bei') + ').';
+  if ((x = m.match(/near "([^"]*)": syntax error/)))
+    return 'An der Stelle „' + x[1] + '“ kommt der Bordcomputer nicht weiter. Prüfe dort Schreibweise, Kommas und Reihenfolge: SELECT, FROM, WHERE, ORDER BY.';
   return 'SYSTEMMELDUNG: ' + m;
+}
+// Abfragen, die laufen, aber nicht tun, was gemeint ist: Hinweis, wenn das
+// Ergebnis nicht stimmt
+function stilFehler(sql){
+  const t = sql.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '"…"');
+  const sel = (t.match(/^\s*SELECT\s+(?:DISTINCT\s+)?([^]*?)\bFROM\b/i) || [])[1] || '';
+  const teile = sel.replace(/\([^)]*\)/g, '').split(',').map(x => x.trim().split(/\s+/));
+  for (const w of teile)
+    if (w.length === 2 && SPALTEN.includes(w[0].toLowerCase()) && SPALTEN.includes(w[1].toLowerCase()))
+      return 'Zwischen ' + w[0] + ' und ' + w[1] + ' fehlt ein Komma. Ohne Komma hält der Bordcomputer ' + w[1] + ' für einen neuen Namen der Spalte ' + w[0] + '.';
+  if (/\b(OR|AND)\s+"…"/i.test(t)) return 'Hinter ' + t.match(/\b(OR|AND)\s+"…"/i)[1].toUpperCase() + ' braucht jede Bedingung ihre Spalte: stern = "A" OR stern = "B".';
+  if (/(=|<>)\s*"[^"]*%/.test(sql)) return 'Das Zeichen % wirkt nur mit LIKE: name LIKE "Kepler%".';
+  if (/\bLIKE\s*"[^"%]*"/i.test(sql)) return 'Ohne % sucht LIKE genau diesen Text. % steht für beliebig viele Zeichen: "Kepler%".';
+  return null;
+}
+// Abfrage ausführen. Liefert sie keine Zeile, gibt sql.js auch keine Spalten
+// zurück: dann die Spaltennamen über prepare holen, damit die Ergebnistabelle
+// leer, aber mit Kopf dasteht und die Prüfung „0 Datensätze“ meldet.
+function abfrage(d, sql){
+  const roh = ausfuehrbar(sql), res = d.exec(roh);
+  if (res.length) return res[res.length - 1];
+  let columns = [];
+  const teile = roh.split(';').map(t => t.trim()).filter(Boolean);
+  if (teile.length && /^select\b/i.test(teile[teile.length - 1])){
+    try { const st = d.prepare(teile[teile.length - 1]); columns = st.getColumnNames(); st.free(); } catch(e){}
+  }
+  return {columns, values:[]};
+}
+// Text in Anführungszeichen, der nur in Groß- und Kleinschreibung von einem
+// Wert der Datenbank abweicht: "Trappist-1" statt "TRAPPIST-1"
+function schreibweise(d, sql){
+  const texte = [...ausfuehrbar(sql).matchAll(/'((?:[^']|'')*)'/g)].map(m => m[1].replace(/''/g, "'"));
+  if (!texte.length) return null;
+  const werte = [];
+  for (const q of ['SELECT name FROM Planet', 'SELECT stern FROM Planet', 'SELECT methode FROM Planet', 'SELECT name FROM Sonde', 'SELECT ziel FROM Sonde'])
+    try { (d.exec(q)[0] || {values:[]}).values.forEach(z => werte.push(String(z[0]))); } catch(e){}
+  const genau = new Set(werte);
+  for (const t of texte){
+    if (genau.has(t) || t.includes('%')) continue;
+    const richtig = werte.find(w => w.toLowerCase() === t.toLowerCase());
+    if (richtig) return 'Bei Text zählt Groß- und Kleinschreibung: In der Datenbank steht "' + richtig + '", nicht "' + t + '".';
+  }
+  return null;
 }
 function ergebnistabelle(res){
   if (!res.columns.length) return el('p', {class:'leise'}, 'Die Abfrage liefert keine Tabelle.');
@@ -1243,9 +1526,18 @@ function ergebnistabelle(res){
   return el('div', {}, el('div', {class:'etikett', style:'margin-top:12px'}, 'Ergebnistabelle · ' + res.values.length + (res.values.length === 1 ? ' Datensatz' : ' Datensätze')),
     tabelle(res.columns, zeilen, {lang: res.values.length > 10}));
 }
-// Vergleich mit einer Musterabfrage: gleiche Spalten (Reihenfolge egal), gleiche Datensätze
-function wieMuster(res, d, muster){
+// Vergleich mit einer Musterabfrage: gleiche Spalten (Reihenfolge egal), gleiche Datensätze.
+// o.nurWerte: nur die Werte zählen, nicht die Spaltennamen (Aggregatfunktionen ohne AS).
+// o.sortiert: Name der Spalte, deren Reihenfolge stimmen muss (ORDER BY).
+function wieMuster(res, d, muster, o={}){
   const soll = d.exec(muster)[0];
+  if (o.nurWerte){
+    const runde = w => typeof w === 'number' ? Math.round(w * 100) / 100 : w;
+    const a = JSON.stringify(res.values.map(z => z.map(runde))), b = JSON.stringify(soll.values.map(z => z.map(runde)));
+    if (res.values.length !== soll.values.length || (res.values[0] || []).length !== soll.values[0].length)
+      return 'Gesucht ist ' + (soll.values[0].length === 1 ? 'ein einzelner Wert' : soll.values[0].length + ' Werte') + '. Prüfe, was hinter SELECT steht.';
+    return a === b ? true : 'Der Wert stimmt noch nicht. Prüfe Spalte und Bedingung.';
+  }
   const ist = res.columns.map(c => c.toLowerCase()), will = soll.columns.map(c => c.toLowerCase());
   const fehlt = will.find(c => !ist.includes(c));
   if (fehlt) return 'In der Ergebnistabelle fehlt die Spalte ' + fehlt + '.';
@@ -1256,22 +1548,30 @@ function wieMuster(res, d, muster){
   const idx = will.map(c => ist.indexOf(c));
   const a = res.values.map(z => JSON.stringify(idx.map(i => z[i]))).sort().join('|');
   const b = soll.values.map(z => JSON.stringify(z)).sort().join('|');
-  return a === b ? true : 'Die Anzahl stimmt, aber nicht dieselben Datensätze. Prüfe die Bedingung.';
+  if (a !== b) return 'Die Anzahl stimmt, aber nicht dieselben Datensätze. Prüfe die Bedingung.';
+  if (o.sortiert){
+    const i = ist.indexOf(o.sortiert), j = will.indexOf(o.sortiert);
+    if (JSON.stringify(res.values.map(z => z[i])) !== JSON.stringify(soll.values.map(z => z[j])))
+      return 'Die Datensätze stimmen, aber nicht ihre Reihenfolge.';
+  }
+  return true;
 }
 // Konsole: Abfrage schreiben, ausführen, prüfen
 function konsole(o){
   return (b, weiter) => {
+    const key = schrittKey, alt = gemerkt(key);
+    let geloest = !!(alt && alt.geloest);
     const ein = el('textarea', {class:'sqlein', spellcheck:'false', autocapitalize:'off', autocomplete:'off', rows:'3'});
-    ein.value = o.vorgabe || '';
+    ein.value = alt ? alt.sql : (o.vorgabe || '');
     const r = el('div', {class:'rueck'});
     const aus = el('div');
     let letztes = null;
     async function ausfuehren(){
       const d = await katalogDB();
       try {
-        const res = d.exec(ausfuehrbar(ein.value));
-        letztes = res.length ? res[res.length - 1] : {columns:[], values:[]};
+        letztes = abfrage(d, ein.value);
         aus.replaceChildren(ergebnistabelle(letztes)); r.className = 'rueck'; r.textContent = '';
+        merk(key, {sql: ein.value, geloest});
         return d;
       } catch(e){ letztes = null; aus.replaceChildren(); rueck(r, false, sqlFehler(e, ein.value)); return null; }
     }
@@ -1280,15 +1580,17 @@ function konsole(o){
     async function pruefen(){
       const d = await ausfuehren();
       if (!d){ wackeln(p); return; }
-      const t = wieMuster(letztes, d, o.muster);
+      const t = wieMuster(letztes, d, o.muster, o);
+      if (t === true){ geloest = true; merk(key, {sql: ein.value, geloest}); }
       if (t === true) erfolg(k, r, typeof o.gut === 'function' ? o.gut(letztes) : (o.gut || 'Richtig.'), weiter);
-      else { rueck(r, false, t); wackeln(p); }
+      else { rueck(r, false, schreibweise(d, ein.value) || stilFehler(ein.value) || t); wackeln(p); }
     }
     ein.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); pruefen(); } });
     const tipps = el('div');
     let tippNr = 0;
     const tippK = el('button', {onclick: () => {
-      if (tippNr < o.tipps.length){ tipps.append(el('div', {class:'tipp'}, '💡 ' + o.tipps[tippNr])); tippNr++; }
+      if (tippNr < o.tipps.length){ const t = o.tipps[tippNr];
+        tipps.append(el('div', {class:'tipp'}, '💡 ' + (t.text || t), t.klein ? el('div', {class:'leise', style:'font-size:13px;margin-top:3px'}, t.klein) : null)); tippNr++; }
       if (tippNr >= o.tipps.length){ tippK.disabled = true; tippK.textContent = 'Keine weiteren Tipps'; }
       else tippK.textContent = '💡 Noch ein Tipp';
     }}, '💡 Tipp');
@@ -1300,6 +1602,7 @@ function konsole(o){
         el('div', {class:'zeile', style:'margin-top:8px;justify-content:space-between'}, o.tipps ? tippK : el('span'),
           el('div', {class:'zeile'}, los, k))), tipps, r, aus);
     b.append(p);
+    if (geloest) ausfuehren().then(() => rueck(r, true, 'Schon gelöst: Das ist deine Abfrage von vorhin. Weiter geht es oben mit „Weiter ›“.'));
   };
 }
 // Die Tabellen der Datenbank mit ihren Spalten, unter jedem Eingabefeld
@@ -1320,8 +1623,9 @@ const AUFBAU = '<span class="kw">SELECT</span> name, stern\n<span class="kw">FRO
 
 const K3 = [
   funk('KOMMANDANTIN OKAFOR', [
-    'Der Katalog ist geladen: 150 Planeten. Zum Durchblättern sind das zu viele.',
-    'Der Bordcomputer sucht für dich. Du musst ihn nur richtig fragen, in seiner Sprache SQL.'
+    'Zwei Systeme laufen. Der Katalog ist geladen: 150 Planeten, und irgendwo darin steckt unsere zweite Erde.',
+    'Zum Durchblättern sind das zu viele. Das letzte System fehlt noch: Der Bordcomputer muss wieder Fragen verstehen, in seiner Sprache SQL.',
+    'Dann sucht er für dich. Du musst ihn nur richtig fragen.'
   ], 'Los', KOMMANDANTIN),
 
   erkenntnis('Abfrage', () => el('div', {},
@@ -1333,7 +1637,7 @@ const K3 = [
     tipps:['Welches Wort in der Abfrage nennt die Tabelle?', 'Die Tabelle steht hinter FROM.'],
     hinweis:'▶ Ausführen zeigt die Ergebnistabelle. Ist sie richtig, sende sie an die Kommandantin.',
     vorgabe:'SELECT * FROM Planet;', muster:'SELECT * FROM Sonde',
-    gut:'Richtig: FROM nennt die Tabelle.'}),
+    gut:'Richtig: FROM nennt die Tabelle. Die übrigen drei Sonden der Station hat der Bordcomputer inzwischen selbst gespeichert.'}),
 
   konsole({etikett:'Spalten auswählen',
     frage:'Ändere die Abfrage so, dass sie name und entfernung aller Planeten zeigt.',
@@ -1395,9 +1699,9 @@ const K3 = [
       el('p', {}, 'Text steht in ', el('span', {class:'leucht'}, 'Anführungszeichen'), ': ', el('code', {}, '"TRAPPIST-1"'), '. Kommazahlen schreibt SQL mit ', el('span', {class:'leucht'}, 'Punkt'), ': ', el('code', {}, '0.9'), '.'))],
     ['Abschnitt 4: Zwei Abfragen aus der Mission', () => el('div', {},
       el('p', {}, 'Welche Planeten sind kleiner als die Erde? Lass dir dafür name und radius anzeigen.'),
-      el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, radius <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> radius &lt; 1;'}),
+      loesung(el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, radius <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> radius &lt; 1;'})),
       el('p', {}, 'Welche Planeten wurden nicht mit der Transitmethode entdeckt? Lass dir dafür name und methode anzeigen.'),
-      el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, methode <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> methode &lt;&gt; "Transit";'}))],
+      loesung(el('pre', {class:'sql', html:'<span class="kw">SELECT</span> name, methode <span class="kw">FROM</span> Planet <span class="kw">WHERE</span> methode &lt;&gt; "Transit";'})))],
   ]),
 
   logbuchPruefen([
@@ -1417,29 +1721,472 @@ const K3 = [
 ];
 
 /* ---------------------------------------------------------------
+   KAPITEL 4: Die zweite Erde (AND, OR, NOT, Klammern;
+   Falle stern = "A" OR "B"; Suche nach dem besten Kandidaten)
+---------------------------------------------------------------- */
+const sqlKasten = text => el('pre', {class:'sql', html: sqlFarbig(text)});
+// Lösung einer Logbuchaufgabe: erst verdeckt, damit die Abfrage zuerst selbst ins Logbuch geschrieben wird
+function loesung(inhalt, was){
+  const innen = el('div', {style:'display:none'}, inhalt);
+  const k = el('button', {class:'klein', onclick: () => {
+    const zu = innen.style.display === 'none';
+    innen.style.display = zu ? '' : 'none';
+    k.textContent = zu ? 'Lösung ausblenden' : 'Lösung zur Aufgabe einblenden';
+  }}, 'Lösung zur Aufgabe einblenden');
+  return el('div', {style:'margin:6px 0 10px'}, el('div', {class:'zeile'}, k, el('span', {class:'leise', style:'font-size:14px'}, 'Schreib ' + (was || 'die Abfrage') + ' zuerst selbst in dein Logbuch.')), innen);
+}
+const ERDE = {temperatur:-18, radius:1};
+
+const K4 = [
+  funk('KOMMANDANTIN OKAFOR', [
+    'Der Bordcomputer ist gerettet. Jetzt beginnt die zweite Etappe: Heute finden wir die <b>zweite Erde</b>.',
+    'In Kapitel 3 hast du 45 Planeten gefunden, auf denen es kälter ist als 100 °C. Viele davon sind eiskalt.',
+    'Wir brauchen Planeten über 0 °C <b>und</b> unter 100 °C: zwei Bedingungen auf einmal. Der Bordcomputer kann das.'
+  ], 'Los', KOMMANDANTIN),
+
+  konsole({etikett:'Zwei Bedingungen',
+    frage:'Führe die Abfrage aus: Sie zeigt die Planeten zwischen 0 °C und 100 °C. Ändere sie dann: Gesucht sind die Planeten, die etwa so groß sind wie die Erde, also mit radius größer als 0.8 und kleiner als 1.25.',
+    auftrag:'Lass dir dafür name und radius anzeigen.',
+    tipps:['Es ändern sich die Spalten hinter SELECT und beide Bedingungen.', 'Beide Bedingungen nennen jetzt die Spalte radius: radius > 0.8 AND radius < 1.25'],
+    vorgabe:'SELECT name, temperatur FROM Planet WHERE temperatur > 0 AND temperatur < 100;',
+    muster:'SELECT name, radius FROM Planet WHERE radius > 0.8 AND radius < 1.25',
+    gut: res => 'Richtig: ' + res.values.length + ' Planeten in Erdgröße.'}),
+
+  erkenntnis('AND', () => el('div', {},
+    sqlKasten('SELECT name, radius\nFROM Planet\nWHERE radius > 0.8 AND radius < 1.25;'),
+    el('p', {}, 'Mit ', el('code', {}, 'AND'), ' werden zwei Bedingungen verknüpft. In die Ergebnistabelle kommt ein Datensatz nur, wenn ', el('span', {class:'leucht'}, 'beide'), ' Bedingungen wahr sind.'),
+    el('p', {class:'leise'}, 'Wie UND in Excel aus Lernbereich I.'))),
+
+  konsole({etikett:'Die eine oder die andere',
+    frage:'Führe die Abfrage aus: Sie zeigt die Planeten der Sterne TRAPPIST-1 und TOI-700. Ändere sie dann: Welche Planeten wurden vor 2010 oder nach 2022 entdeckt?',
+    auftrag:'Lass dir dafür name und entdeckt anzeigen.',
+    tipps:['Das Jahr der Entdeckung steht in der Spalte entdeckt.', '„vor 2010“ heißt entdeckt < 2010.', 'Zwischen die beiden Bedingungen gehört OR.'],
+    vorgabe:'SELECT name, stern FROM Planet WHERE stern = "TRAPPIST-1" OR stern = "TOI-700";',
+    muster:'SELECT name, entdeckt FROM Planet WHERE entdeckt < 2010 OR entdeckt > 2022',
+    gut:'Richtig: zwei sehr frühe Funde und drei ganz neue.'}),
+
+  erkenntnis('OR', () => el('div', {},
+    sqlKasten('SELECT name, stern\nFROM Planet\nWHERE stern = "TRAPPIST-1" OR stern = "TOI-700";'),
+    el('p', {}, 'Mit ', el('code', {}, 'OR'), ' kommt ein Datensatz in die Ergebnistabelle, wenn ', el('span', {class:'leucht'}, 'mindestens eine'), ' der Bedingungen wahr ist.'),
+    el('p', {}, 'Achtung: Im Deutschen sagt man „die Planeten von TRAPPIST-1 ', el('i', {}, 'und'), ' TOI-700“. Kein Planet kreist um beide Sterne zugleich: SQL braucht hier ', el('code', {}, 'OR'), '.'))),
+
+  konsole({etikett:'Funkstörung',
+    oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'SYSTEMMELDUNG'),
+      'Abfrage von Raj ausgeführt. Ergebnis unvollständig?')),
+    frage:'Raj wollte die Planeten der Sterne Kepler-62 und K2-72. Führe seine Abfrage aus: Es fehlen Planeten. Repariere sie.',
+    tipps:['Vergleiche mit der Abfrage zu TRAPPIST-1 und TOI-700 davor.', 'Hinter OR muss wieder eine ganze Bedingung stehen: Spalte, Vergleichszeichen, Wert.'],
+    vorgabe:'SELECT name, stern FROM Planet WHERE stern = "Kepler-62" OR "K2-72";',
+    muster:'SELECT name, stern FROM Planet WHERE stern = \'Kepler-62\' OR stern = \'K2-72\'',
+    gut:'Repariert: 9 Planeten statt 5. "K2-72" allein ist keine Bedingung.'}),
+
+  erkenntnis('Jede Bedingung vollständig', () => el('div', {},
+    el('pre', {class:'sql', html: sqlFarbig('WHERE stern = "Kepler-62" OR "K2-72"') + '        <span style="color:var(--rot)">✗</span>\n' + sqlFarbig('WHERE stern = "Kepler-62" OR stern = "K2-72"') + '  <span style="color:var(--gruen)">✓</span>'}),
+    el('p', {}, 'Links und rechts von ', el('code', {}, 'AND'), ' und ', el('code', {}, 'OR'), ' steht jedes Mal eine ', el('span', {class:'leucht'}, 'vollständige Bedingung'), ': Spalte, Vergleichszeichen, Wert.'),
+    el('p', {class:'leise'}, 'Gefährlich: Die falsche Abfrage meldet keinen Fehler. Sie liefert nur ein falsches Ergebnis.'))),
+
+  konsole({etikett:'Verneinen',
+    frage:'Führe die Abfrage aus: Sie liefert dasselbe wie <> in Kapitel 3. Ändere sie dann: Welche Planeten wurden nicht vor 2015 entdeckt?',
+    auftrag:'Lass dir dafür name und entdeckt anzeigen.',
+    tipps:['NOT steht vor der Bedingung, die nicht gelten soll.', 'Die Bedingung „vor 2015“ heißt entdeckt < 2015.'],
+    vorgabe:'SELECT name, methode FROM Planet WHERE NOT methode = "Transit";',
+    muster:'SELECT name, entdeckt FROM Planet WHERE NOT entdeckt < 2015',
+    gut: res => 'Richtig: ' + res.values.length + ' Planeten. Dasselbe liefert entdeckt >= 2015.'}),
+
+  erkenntnis('NOT', () => el('div', {},
+    sqlKasten('SELECT name, entdeckt\nFROM Planet\nWHERE NOT entdeckt < 2015;'),
+    el('p', {}, el('code', {}, 'NOT'), ' kehrt eine Bedingung um: Wahr wird falsch, falsch wird wahr.'))),
+
+  konsole({etikett:'Reihenfolge',
+    frage:'Gesucht sind die Planeten der Sterne TRAPPIST-1 und TOI-700, die kleiner sind als die Erde. Führe die Abfrage aus: In der Ergebnistabelle stehen zu große Planeten. Repariere sie.',
+    tipps:['radius ist in Erdradien angegeben: Die Erde hat den Radius 1.', 'AND wird vor OR ausgewertet, wie Punkt vor Strich. Die Abfrage fragt also: TRAPPIST-1, oder TOI-700 und klein?', 'Setz Klammern um das, was zuerst zusammengehören soll.'],
+    vorgabe:'SELECT name, stern, radius FROM Planet WHERE stern = "TRAPPIST-1" OR stern = "TOI-700" AND radius < 1;',
+    muster:'SELECT name, stern, radius FROM Planet WHERE (stern = \'TRAPPIST-1\' OR stern = \'TOI-700\') AND radius < 1',
+    gut:'Repariert: drei Planeten, alle kleiner als die Erde.'}),
+
+  erkenntnis('Klammern', () => el('div', {},
+    sqlKasten('WHERE (stern = "TRAPPIST-1" OR stern = "TOI-700")\n  AND radius < 1;'),
+    el('p', {}, el('code', {}, 'AND'), ' wird ', el('span', {class:'leucht'}, 'vor'), ' ', el('code', {}, 'OR'), ' ausgewertet, wie Punkt vor Strich. Was zuerst zusammengehören soll, steht in ', el('span', {class:'leucht'}, 'Klammern'), '.'),
+    el('p', {class:'leise'}, 'Im Zweifel Klammern setzen: Sie schaden nie.'))),
+
+  konsole({etikett:'Auftrag 1',
+    frage:'Welche Planeten sind weniger als 100 Lichtjahre entfernt und kleiner als die Erde?', auftrag:'Lass dir dafür name, entfernung und radius anzeigen.',
+    tipps:['Zwei Bedingungen, die beide gelten müssen.', 'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.'],
+    vorgabe:'SELECT ', muster:'SELECT name, entfernung, radius FROM Planet WHERE entfernung < 100 AND radius < 1'}),
+
+  konsole({etikett:'Auftrag 2',
+    frage:'Auf welchen Planeten ist es extrem: kälter als −100 °C oder heißer als 500 °C?', auftrag:'Lass dir dafür name und temperatur anzeigen.',
+    tipps:['Kein Planet ist beides zugleich. Welche Verknüpfung passt?', 'Eine negative Zahl schreibst du mit Minus: -100.'],
+    vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < -100 OR temperatur > 500',
+    gut: res => 'Richtig: ' + res.values.length + ' Planeten, auf denen niemand landen will.'}),
+
+  konsole({etikett:'Auftrag 3',
+    frage:'Welche Planeten wurden mit der Transitmethode entdeckt, kreisen aber nicht um den Stern TRAPPIST-1?', auftrag:'Lass dir dafür name, stern und methode anzeigen.',
+    tipps:['Zwei Bedingungen, die beide gelten müssen: „aber“ heißt hier „und“.', '„nicht um TRAPPIST-1“: NOT stern = "TRAPPIST-1" oder stern <> "TRAPPIST-1".'],
+    vorgabe:'SELECT ', muster:'SELECT name, stern, methode FROM Planet WHERE methode = \'Transit\' AND NOT stern = \'TRAPPIST-1\''}),
+
+  funk('KOMMANDANTIN OKAFOR', [
+    'Jetzt die eigentliche Suche. Eine Warnung vorab: Die Temperaturen im Katalog sind ohne Lufthülle berechnet. So gerechnet hätte die Erde nur <b>−18 °C</b>.',
+    'Wir suchen deshalb Planeten <b>zwischen −50 °C und 50 °C</b>. Und der Planet soll aus Gestein sein wie die Erde: <b>Radius unter 2 Erdradien</b>.'
+  ], 'Suche starten', KOMMANDANTIN),
+
+  konsole({etikett:'Mission',
+    frage:'Welche Planeten sind wärmer als −50 °C, kälter als 50 °C und haben einen Radius unter 2 Erdradien?', auftrag:'Lass dir dafür name, temperatur, radius und entfernung anzeigen.',
+    tipps:['Drei Bedingungen, die alle gelten müssen: zweimal AND.', 'Die Temperatur braucht zwei Bedingungen: temperatur > -50 AND temperatur < 50'],
+    vorgabe:'SELECT ', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2',
+    gut: res => res.values.length + ' Kandidaten. Doch manche sind Tausende Lichtjahre entfernt.'}),
+
+  konsole({etikett:'Mission',
+    oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
+      'Weiter als 100 Lichtjahre schafft keine unserer Sonden.')),
+    frage:'Welche dieser Kandidaten sind weniger als 100 Lichtjahre entfernt?', auftrag:'Lass dir dafür wieder name, temperatur, radius und entfernung anzeigen.',
+    tipps:['Mit „‹ Zurück“ siehst du deine Abfrage von eben. Kopier sie, komm mit „Weiter ›“ hierher zurück und häng eine vierte Bedingung an.'],
+    vorgabe:'SELECT ', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2 AND entfernung < 100',
+    gut:'Vier Kandidaten bleiben übrig.'}),
+
+  // Der beste Kandidat
+  (b, weiter) => {
+    const kand = KATALOG.filter(p => p.temperatur > -50 && p.temperatur < 50 && p.radius < 2 && p.entfernung < 100);
+    const urteil = {
+      'TRAPPIST-1 c': [false, '34 °C sind deutlich wärmer als die −18 °C der Erde.'],
+      'TRAPPIST-1 d': [true, 'Gute Wahl: Die Temperatur ist fast wie auf der Erde (−15 °C zu −18 °C), der Planet ist etwas kleiner.'],
+      'TRAPPIST-1 e': [true, 'Gute Wahl: Er ist fast so groß wie die Erde (0,91 Erdradien), dafür etwas kälter.'],
+      'TOI-1452 b': [false, 'Mit 1,67 Erdradien ist er deutlich größer als die Erde, und mit 99,5 Lichtjahren am weitesten weg.']};
+    const r = el('div', {class:'rueck'});
+    const knoepfe = el('div', {class:'zeile'}, ...kand.map(p => el('button', {onclick: () => {
+      const [ok, t] = urteil[p.name] || [false, 'Vergleiche Temperatur und Radius mit der Erde.'];
+      if (ok){ stand.kandidat = p.name; speichern(); knoepfe.querySelectorAll('button').forEach(x => x.disabled = true);
+        rueck(r, true, t); p_.append(el('div', {class:'zeile rechts', style:'margin-top:10px'}, el('button', {class:'haupt', onclick: weiter}, 'Weiter'))); }
+      else { rueck(r, false, t); wackeln(p_); }
+    }}, p.name)));
+    const p_ = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Entscheidung'),
+      el('h2', {}, 'Welcher Kandidat ähnelt der Erde am meisten?'),
+      tabelle(['name', 'temperatur', 'radius', 'entfernung'], [['Erde', ERDE.temperatur, ERDE.radius, 0], ...kand.map(p => [p.name, p.temperatur, p.radius, p.entfernung])]),
+      el('p', {class:'leise'}, 'Die erste Zeile zeigt die Erde, so berechnet wie die Planeten im Katalog.'), knoepfe, r);
+    b.append(p_);
+  },
+
+  konsole({etikett:'Sonden',
+    oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
+      'Unser Kandidat kreist um TRAPPIST-1. Vielleicht ist schon eine Sonde dorthin unterwegs?')),
+    frage:'Welche Sonden fliegen nach TRAPPIST-1 und sind noch aktiv?', auftrag:'Lass dir dafür name und ziel anzeigen.',
+    tipps:['Die Sonden stehen in der Tabelle Sonde.', 'Gefragt sind nur Sonden, die noch aktiv sind. aktiv ist ein Boolean: aktiv = TRUE.'],
+    vorgabe:'SELECT ', muster:'SELECT name, ziel FROM Sonde WHERE ziel = \'TRAPPIST-1\' AND aktiv = TRUE',
+    gut:'Kepler und Herschel sind schon unterwegs. Die Station richtet ihre Antennen auf TRAPPIST-1. Kepler soll landen.'}),
+
+  logbuchEintragen('Kapitel 4: Abschnitt 1 bis 4', [
+    ['Abschnitt 1: Bedingungen verknüpfen', () => el('div', {},
+      tabelle(['Verknüpfung', 'In die Ergebnistabelle kommt ein Datensatz, wenn …'], [['AND', 'beide Bedingungen wahr sind.'], ['OR', 'mindestens eine Bedingung wahr ist.'], ['NOT', 'die Bedingung falsch ist.']]),
+      el('p', {}, 'Welche Planeten sind etwa so groß wie die Erde, also mit radius größer als 0.8 und kleiner als 1.25? Lass dir dafür name und radius anzeigen.'),
+      loesung(sqlKasten('SELECT name, radius FROM Planet\nWHERE radius > 0.8 AND radius < 1.25;')))],
+    ['Abschnitt 2: Jede Bedingung vollständig', () => el('div', {},
+      el('p', {}, 'Links und rechts von AND und OR steht jedes Mal eine ', el('span', {class:'leucht'}, 'vollständige Bedingung'), ': Spalte, Vergleichszeichen, Wert.'),
+      el('p', {}, 'Falsch:'), el('pre', {class:'sql', html: sqlFarbig('WHERE stern = "Kepler-62" OR "K2-72"') + '  <span style="color:var(--rot)">✗</span>'}),
+      el('p', {}, 'Richtig:'), loesung(el('pre', {class:'sql', html: sqlFarbig('WHERE stern = "Kepler-62" OR stern = "K2-72"') + '  <span style="color:var(--gruen)">✓</span>'})))],
+    ['Abschnitt 3: Klammern', () => el('div', {},
+      el('p', {}, 'AND wird ', el('span', {class:'leucht'}, 'vor'), ' OR ausgewertet, wie Punkt vor Strich. Was zuerst zusammengehören soll, steht in ', el('span', {class:'leucht'}, 'Klammern'), '.'),
+      sqlKasten('WHERE (stern = "TRAPPIST-1" OR stern = "TOI-700") AND radius < 1;'))],
+    ['Abschnitt 4: Die Suche nach der zweiten Erde', () => el('div', {},
+      el('p', {}, 'Welche Planeten sind wärmer als −50 °C, kälter als 50 °C, haben einen Radius unter 2 Erdradien und sind weniger als 100 Lichtjahre entfernt? Lass dir dafür name, temperatur, radius und entfernung anzeigen.'),
+      loesung(sqlKasten('SELECT name, temperatur, radius, entfernung\nFROM Planet\nWHERE temperatur > -50 AND temperatur < 50\n  AND radius < 2 AND entfernung < 100;')),
+      el('p', {}, 'Die Ergebnistabelle hat ', el('span', {class:'leucht'}, '4'), ' Datensätze. Bester Kandidat: ', el('span', {class:'leucht'}, stand.kandidat || 'TRAPPIST-1 d oder TRAPPIST-1 e'), '.'))],
+  ]),
+
+  logbuchPruefen([
+    ['Bei welcher Verknüpfung müssen beide Bedingungen wahr sein?', ['AND']],
+    ['Was wird zuerst ausgewertet: AND oder OR?', ['AND']],
+    ['Wie viele Datensätze hat die Ergebnistabelle der Suche nach der zweiten Erde?', ['4', 'vier']],
+    ['Welchen Planeten hast du als besten Kandidaten gewählt?', ['TRAPPIST-1 d', 'TRAPPIST-1d', 'TRAPPIST 1 d', 'TRAPPIST-1 e', 'TRAPPIST-1e', 'TRAPPIST 1 e']],
+  ]),
+
+  zuordnen({etikett:'Systemcheck', frage:'TRAPPIST-1 e hat stern = "TRAPPIST-1", temperatur = −48 und radius = 0.91. Ist die Bedingung für ihn wahr oder falsch?',
+    optionen:['wahr', 'falsch'],
+    paare:[['<code>radius &lt; 1 AND temperatur &gt; 0</code>', 'falsch', 'Bei AND müssen beide Bedingungen wahr sein. temperatur > 0 ist falsch.'],
+      ['<code>radius &lt; 1 OR temperatur &gt; 0</code>', 'wahr', 'Bei OR genügt eine wahre Bedingung: radius < 1 ist wahr.'],
+      ['<code>NOT radius &lt; 1</code>', 'falsch', 'radius < 1 ist wahr, NOT macht daraus falsch.'],
+      ['<code>stern = "TRAPPIST-1" OR stern = "TOI-700" AND radius &gt; 1</code>', 'wahr', 'AND zuerst: stern = "TOI-700" AND radius > 1 ist falsch, aber stern = "TRAPPIST-1" ist wahr. Bei OR genügt das.'],
+      ['<code>(stern = "TRAPPIST-1" OR stern = "TOI-700") AND radius &gt; 1</code>', 'falsch', 'Die Klammer ist wahr, aber radius > 1 ist falsch.']],
+    gut:'Systemcheck bestanden.'}),
+];
+
+/* ---------------------------------------------------------------
+   KAPITEL 5: Landung (Kür: ORDER BY, DISTINCT, LIKE, AS,
+   Aggregatfunktionen; Vorgehen; eigene Expedition)
+---------------------------------------------------------------- */
+// Landeanflug: Kepler setzt auf dem Kandidaten aus Kapitel 4 auf. Am Himmel
+// steht der rote Zwergstern TRAPPIST-1, daneben zwei Nachbarplaneten.
+function landung(){
+  return (b, weiter) => {
+    const name = kandidat(), pl = KATALOG.find(x => x.name === name) || {};
+    const eis = /e$/.test(name);
+    const boden = eis ? ['#dfe9f5', '#7f98b8'] : ['#b98a68', '#5d3b2a'];
+    const svg = el('div', {html:`<svg class="landeszene" viewBox="0 0 600 340" role="img" aria-label="Kepler landet auf ${name}">
+      <defs>
+        <linearGradient id="lh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12051c"/><stop offset=".65" stop-color="#5a1a24"/><stop offset="1" stop-color="#c2502e"/></linearGradient>
+        <radialGradient id="ls"><stop offset="0" stop-color="#ffd2a0"/><stop offset=".5" stop-color="#ff6a3a"/><stop offset="1" stop-color="#ff6a3a00"/></radialGradient>
+        <linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${boden[0]}"/><stop offset="1" stop-color="${boden[1]}"/></linearGradient>
+        <radialGradient id="lf"><stop offset="0" stop-color="#fff6c0"/><stop offset=".5" stop-color="#ffb547"/><stop offset="1" stop-color="#ff6a3a00"/></radialGradient>
+      </defs>
+      <rect width="600" height="340" fill="url(#lh)"/>
+      <g fill="#fff">${Array.from({length:40}, (_, i) => `<circle cx="${(i * 137) % 600}" cy="${(i * 61) % 160}" r="${i % 3 ? .8 : 1.4}" opacity=".7"/>`).join('')}</g>
+      <circle cx="470" cy="95" r="70" fill="url(#ls)"/><circle cx="470" cy="95" r="30" fill="#ff8a4a"/>
+      <circle cx="150" cy="70" r="13" fill="#c9a27a" opacity=".9"/><circle cx="215" cy="120" r="7" fill="#9fb6d6" opacity=".85"/>
+      <path d="M0 270 Q300 235 600 270 L600 340 L0 340Z" fill="url(#lb)"/>
+      <ellipse cx="120" cy="300" rx="40" ry="6" fill="#0003"/><ellipse cx="470" cy="312" rx="60" ry="7" fill="#0003"/>
+      <ellipse id="staub" cx="300" cy="262" rx="0" ry="0" fill="${boden[0]}" opacity=".7"/>
+      <g id="sonde" transform="translate(300 -80)">
+        <ellipse id="flamme" cx="0" cy="30" rx="9" ry="22" fill="url(#lf)"/>
+        <path d="M-14 6 L-24 24 M14 6 L24 24" stroke="#ccd6e6" stroke-width="3"/>
+        <path d="M-16 8 L-16 -10 Q0 -30 16 -10 L16 8 Z" fill="#e8eef8" stroke="#8aa0c0" stroke-width="2"/>
+        <circle cx="0" cy="-6" r="5" fill="#4fd1ff"/>
+      </g>
+    </svg>`}).firstChild;
+    const tele = el('div', {class:'telemetrie', 'aria-live':'polite'}, 'Höhe 20 000 m · bereit zum Landeanflug');
+    const r = el('div', {class:'rueck'});
+    const knopf = el('button', {class:'haupt'}, 'Landung einleiten');
+    const wk = el('button', {class:'haupt', style:'display:none', onclick: weiter}, 'Weiter');
+    const sonde = svg.querySelector('#sonde'), flamme = svg.querySelector('#flamme'), staub = svg.querySelector('#staub');
+    function gelandet(){
+      sonde.setAttribute('transform', 'translate(300 238)'); flamme.setAttribute('ry', 0);
+      staub.setAttribute('rx', 70); staub.setAttribute('ry', 9); staub.setAttribute('opacity', .35);
+      tele.textContent = 'Höhe 0 m · Aufgesetzt.\nErstes Signal von ' + name + ' empfangen.';
+      const s = [];
+      if (pl.temperatur != null) s.push('Temperatur ohne Lufthülle: ' + zahl(pl.temperatur) + ' °C');
+      if (pl.radius != null) s.push('Radius: ' + zahl(pl.radius) + ' Erdradien');
+      if (pl.umlaufzeit != null) s.push('Ein Jahr dauert hier nur ' + zahl(pl.umlaufzeit) + ' Tage');
+      rueck(r, true, 'Kepler ist gelandet. ' + s.join(' · ') + '. Am Himmel stehen der rote Zwergstern TRAPPIST-1 und zwei Nachbarplaneten.');
+      knopf.textContent = 'Noch einmal landen'; knopf.disabled = false; wk.style.display = '';
+      stand.gelandet = true; speichern();
+    }
+    knopf.onclick = () => {
+      knopf.disabled = true; r.className = 'rueck'; r.textContent = ''; staub.setAttribute('rx', 0);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return gelandet();
+      const dauer = 7000, t0 = performance.now();
+      const meldung = h => h > 12000 ? 'Eintritt in die Atmosphäre' : h > 5000 ? 'Hitzeschild abgeworfen' : h > 800 ? 'Triebwerke gezündet' : 'Landebeine ausgefahren';
+      (function schritt(t){
+        const x = Math.min(1, (t - t0) / dauer), e = 1 - Math.pow(1 - x, 3);
+        const y = -80 + e * 318, h = Math.round((1 - e) * 20000 / 10) * 10;
+        sonde.setAttribute('transform', 'translate(' + (300 + Math.sin(x * 9) * 6 * (1 - x)) + ' ' + y + ')');
+        flamme.setAttribute('ry', 14 + Math.random() * 12 * (x > .4 ? 1 : .3));
+        if (x > .85){ staub.setAttribute('rx', (x - .85) / .15 * 70); staub.setAttribute('ry', (x - .85) / .15 * 9); }
+        tele.textContent = 'Höhe ' + h.toLocaleString('de-DE') + ' m · ' + meldung(h);
+        if (x < 1) requestAnimationFrame(schritt); else gelandet();
+      })(t0);
+    };
+    b.append(el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Landeanflug'),
+      el('h2', {}, 'Kepler landet auf ' + name + '.'), svg, tele, r,
+      el('div', {class:'zeile rechts', style:'margin-top:12px'}, knopf, wk)));
+    if (stand.gelandet) gelandet();
+  };
+}
+
+const K5 = [
+  funk('KOMMANDANTIN OKAFOR', () => [
+    'Zeitsprung: Wir schreiben das Jahr <b>2231</b>. Nach 52 Jahren Flug erreicht die Sonde Kepler <b>' + kandidat() + '</b>.',
+    'Dritte und letzte Etappe: die Landung. Dafür braucht die Landeeinheit fünf Antworten aus dem Katalog. Mit jeder richtigen Abfrage ist eines ihrer Systeme bereit.',
+    'Die Fragen sind schwieriger als bisher. Du bekommst dafür die Werkzeuge der Profis.'
+  ], 'Landung vorbereiten', KOMMANDANTIN),
+
+  konsole({etikett:'Landesequenz · Navigation',
+    oben: landeleiste('Navigation', 'Ich orientiere mich an den größten Planeten des Katalogs. Sie müssen oben in der Liste stehen.'),
+    frage:'Führe die Abfrage aus: Die Planeten stehen nach Entfernung sortiert, der nächste oben. Ändere sie dann so, dass der größte Planet oben steht.',
+    auftrag:'Lass dir dafür name und radius anzeigen.',
+    tipps:['Sortiert wird jetzt nach radius.', {text:'ASC sortiert aufsteigend (klein nach groß), DESC absteigend. Ohne Angabe gilt ASC.', klein:'ASC von englisch ascending: aufsteigend, DESC von descending: absteigend.'}],
+    vorgabe:'SELECT name, entfernung FROM Planet ORDER BY entfernung ASC;',
+    muster:'SELECT name, radius FROM Planet ORDER BY radius DESC', sortiert:'radius',
+    gut:'Navigation bereit ✓ Ganz oben stehen Gasriesen, fast doppelt so groß wie Jupiter.'}),
+
+  konsole({etikett:'Landesequenz · Sternkarte',
+    oben: landeleiste('Sternkarte', 'Für meine Sternkarte brauche ich jeden Stern genau einmal.'),
+    frage:'Führe die Abfrage aus: Manche Sterne stehen mehrmals da, weil mehrere Planeten um sie kreisen. Ändere sie dann so, dass jeder Stern nur einmal vorkommt.',
+    auftrag:'Setz dafür das Wort DISTINCT direkt hinter SELECT.',
+    hinweis:'DISTINCT kommt von englisch distinct: verschieden. Es zeigt gleiche Zeilen der Ergebnistabelle nur einmal.',
+    tipps:['SELECT DISTINCT stern FROM Planet;'],
+    vorgabe:'SELECT stern FROM Planet;', muster:'SELECT DISTINCT stern FROM Planet',
+    gut: res => 'Sternkarte bereit ✓ ' + res.values.length + ' verschiedene Sterne statt 150 Zeilen.'}),
+
+  konsole({etikett:'Landesequenz · Funk',
+    oben: landeleiste('Funk', 'Funktest: Schickt mir die Planeten, die mein Namensvetter gefunden hat, das Weltraumteleskop Kepler.'),
+    frage:'Führe die Abfrage aus: Sie zeigt alle Planeten, deren Name mit TOI beginnt. Ändere sie dann so, dass sie die Planeten zeigt, die das Weltraumteleskop Kepler gefunden hat.',
+    auftrag:'Ihr Name beginnt mit Kepler. Ändere dafür das Muster hinter LIKE.',
+    hinweis:'LIKE kommt von englisch like: wie. Es vergleicht mit einem Muster, % steht für beliebig viele Zeichen.',
+    tipps:['Nur der Text vor dem % ändert sich.'],
+    vorgabe:'SELECT name FROM Planet WHERE name LIKE "TOI%";', muster:'SELECT name FROM Planet WHERE name LIKE \'Kepler%\'',
+    gut: res => 'Funk bereit ✓ ' + res.values.length + ' Planeten. Das Teleskop Kepler war der fleißigste Planetenfinder.'}),
+
+  erkenntnis('ORDER BY, DISTINCT, LIKE', () => el('div', {},
+    sqlKasten('SELECT name, radius FROM Planet ORDER BY radius DESC;\nSELECT DISTINCT stern FROM Planet;\nSELECT name FROM Planet WHERE name LIKE "Kepler%";'),
+    el('p', {}, el('code', {}, 'ORDER BY'), ' sortiert die Ergebnistabelle, ', el('code', {}, 'ASC'), ' aufsteigend, ', el('code', {}, 'DESC'), ' absteigend.'),
+    el('p', {}, el('code', {}, 'DISTINCT'), ' zeigt gleiche Zeilen nur einmal.'),
+    el('p', {}, el('code', {}, 'LIKE'), ' vergleicht mit einem Muster: ', el('code', {}, '%'), ' steht für beliebig viele Zeichen.'))),
+
+  konsole({etikett:'Landesequenz · Messgeräte',
+    oben: landeleiste('Messgeräte', 'Meine Kamera stelle ich auf den größten Planeten im Katalog ein. Dann passt jeder andere ins Bild.'),
+    frage:'Führe die Abfrage aus: Statt einer Liste liefert sie eine einzige Zahl, die Anzahl der Planeten, die 2017 entdeckt wurden. Ändere sie dann so, dass sie den Radius des größten Planeten im Katalog liefert.',
+    auftrag:'Nimm dafür statt COUNT(*) die Funktion MAX(radius).',
+    hinweis:'COUNT kommt von englisch count: zählen, MAX von maximum: der größte Wert.',
+    tipps:['Gesucht ist der größte Planet im ganzen Katalog, nicht nur unter denen von 2017.', 'Die Bedingung mit WHERE fällt deshalb weg.'],
+    vorgabe:'SELECT COUNT(*) FROM Planet WHERE entdeckt = 2017;', muster:'SELECT MAX(radius) FROM Planet', nurWerte:true,
+    gut:'Messgeräte bereit ✓ 19,62 Erdradien.'}),
+
+  konsole({etikett:'Landesequenz · Heizung',
+    oben: landeleiste('Heizung', 'Wie stark ich heizen muss, hängt davon ab, wie warm es bei TRAPPIST-1 ist.'),
+    frage:'Führe die Abfrage aus: Sie liefert die tiefste Temperatur im Katalog, und die Spalte der Ergebnistabelle heißt kaeltester statt MIN(temperatur). Ändere sie dann so, dass sie die Durchschnittstemperatur der Planeten von TRAPPIST-1 liefert, in einer Spalte namens durchschnitt.',
+    auftrag:'Nimm dafür statt MIN die Funktion AVG, ändere den Namen hinter AS und ergänze eine Bedingung.',
+    hinweis:'MIN kommt von englisch minimum: der kleinste Wert, AVG von average: der Durchschnitt. AS heißt „als“: Die Spalte erscheint als kaeltester.',
+    tipps:['Nur die Planeten von TRAPPIST-1: Dafür brauchst du WHERE.', 'Hinter AS steht der neue Name der Spalte: AS durchschnitt.'],
+    vorgabe:'SELECT MIN(temperatur) AS kaeltester FROM Planet;', muster:'SELECT AVG(temperatur) AS durchschnitt FROM Planet WHERE stern = \'TRAPPIST-1\'',
+    gut:'Heizung bereit ✓ Etwa −33 °C im Durchschnitt: Ich heize kräftig.'}),
+
+  erkenntnis('Aggregatfunktionen und AS', () => el('div', {},
+    tabelle(['Funktion', 'liefert'], [['COUNT(*)', 'die Anzahl der Datensätze'], ['MIN(spalte)', 'den kleinsten Wert'], ['MAX(spalte)', 'den größten Wert'], ['AVG(spalte)', 'den Durchschnitt'], ['SUM(spalte)', 'die Summe']]),
+    el('p', {}, 'Sie fassen viele Datensätze zu ', el('span', {class:'leucht'}, 'einem Wert'), ' zusammen. Das heißt ', el('span', {class:'leucht'}, 'Aggregatfunktion'), '. Wie ANZAHL, MIN, MAX und MITTELWERT in Excel.'),
+    el('p', {}, el('code', {}, 'AS'), ' gibt einer Spalte der Ergebnistabelle einen eigenen Namen.'))),
+
+  erkenntnis('Vorgehen bei einer Abfrage', () => el('div', {},
+    tabelle(['Frage', 'SQL', ''], [['1. In welcher Tabelle steht es?', 'FROM', ''], ['2. Welche Spalten will ich sehen?', 'SELECT', 'Projektion'],
+      ['3. Welche Zeilen brauche ich?', 'WHERE', 'Selektion'], ['4. Soll gezählt oder gerechnet werden?', 'COUNT, MIN, MAX, AVG, SUM', 'Aggregatfunktion'],
+      ['5. Wie werden Bedingungen verknüpft?', '= <> < > <= >=, AND, OR, NOT', 'Operatoren']]),
+    el('p', {class:'leise'}, 'Geschrieben wird in der Reihenfolge SELECT, FROM, WHERE, ORDER BY.'))),
+
+  erkenntnis('Wie die Profis', () => el('div', {},
+    el('p', {}, 'Astronominnen und Astronomen fragen ihre Kataloge genauso ab. Das NASA Exoplanet Archive kennt über 5000 Planeten und versteht eine Sprache, die SQL sehr ähnlich ist:'),
+    sqlKasten('SELECT pl_name, pl_rade, sy_dist\nFROM ps\nWHERE pl_rade < 1.25 AND sy_dist < 30;'),
+    el('p', {class:'leise'}, 'pl_name ist der Name, pl_rade der Radius in Erdradien, sy_dist die Entfernung in Parsec (1 Parsec sind etwa 3,3 Lichtjahre). Die Daten in diesem Spiel sind echt: 150 Planeten aus dem Open Exoplanet Catalogue.')),
+    'Verstanden'),
+
+  zuordnen({etikett:'Letzter Systemcheck vor der Landung', frage:'Welches Werkzeug braucht die Frage?',
+    optionen:['COUNT', 'ORDER BY', 'DISTINCT', 'LIKE', 'AVG'],
+    paare:[['Wie viele Planeten wurden 2020 entdeckt?', 'COUNT', 'Gefragt ist eine Anzahl.'],
+      ['Liste die Planeten vom nächsten bis zum fernsten auf.', 'ORDER BY', 'Gefragt ist eine Reihenfolge.'],
+      ['Mit welchen Methoden wurden Planeten entdeckt? Jede Methode einmal.', 'DISTINCT', 'Jede Methode soll nur einmal vorkommen.'],
+      ['Welche Planeten haben ein K2 im Namen?', 'LIKE', 'Gesucht ist ein Muster im Namen.'],
+      ['Wie lang ist ein Planetenjahr im Mittel?', 'AVG', 'Im Mittel heißt: Durchschnitt.']],
+    gut:'Alle Systeme bereit. Kepler schwenkt in die Umlaufbahn ein.'}),
+
+  funk('KOMMANDANTIN OKAFOR', () => [
+    'Kepler kreist jetzt um <b>' + kandidat() + '</b>. Bis sich das Landefenster öffnet, dauert es noch.',
+    'Zeit für deinen eigenen Forschungsauftrag: Stell dem Katalog eine Frage, die dich interessiert. Dein Bericht geht mit dem ersten Funkspruch nach der Landung an die Station.'
+  ], 'Forschungsauftrag annehmen', KOMMANDANTIN),
+
+  // Eigene Expedition
+  (b, weiter) => {
+    const vorschlaege = ['Welcher Planet hat das kürzeste Jahr?', 'Gibt es Planeten, deren Jahr kürzer ist als ein Erdentag?',
+      'Wie viele Planeten sind größer als Jupiter (Radius über 11 Erdradien)?', 'In welchem Jahr wurde der erste Planet im Katalog entdeckt?',
+      'Wie heiß ist der heißeste Planet, und wie heißt er?', 'Wie viele Planeten kreisen um den Stern Kepler-62, und wie warm ist es dort?'];
+    const fr = el('input', {placeholder:'Deine Forschungsfrage', style:'width:100%'});
+    const ant = el('input', {placeholder:'Deine Antwort in einem Satz', style:'width:100%'});
+    const ein = el('textarea', {class:'sqlein', spellcheck:'false', autocapitalize:'off', autocomplete:'off', rows:'3'});
+    ein.value = 'SELECT ';
+    const r = el('div', {class:'rueck'}), aus = el('div');
+    if (stand.bericht){ fr.value = stand.bericht.frage; ein.value = stand.bericht.sql; ant.value = stand.bericht.antwort; }
+    let ok = false;
+    async function ausfuehren(){
+      const d = await katalogDB();
+      try { const l = abfrage(d, ein.value);
+        aus.replaceChildren(ergebnistabelle(l)); r.className = 'rueck'; r.textContent = ''; ok = l.columns.length > 0;
+        if (!l.values.length){ const h = schreibweise(d, ein.value); if (h){ rueck(r, false, h); ok = false; } } }
+      catch(e){ ok = false; aus.replaceChildren(); rueck(r, false, sqlFehler(e, ein.value)); }
+    }
+    const k = el('button', {class:'haupt', onclick: async () => {
+      if (!fr.value.trim()){ rueck(r, false, 'Schreib zuerst deine Forschungsfrage auf.'); wackeln(p); return; }
+      await ausfuehren();
+      if (!ok){ if (!r.textContent) rueck(r, false, 'Die Abfrage liefert noch keine Ergebnistabelle.'); wackeln(p); return; }
+      if (!/\bwhere\b|\border\s+by\b|\b(count|min|max|avg|sum)\s*\(/i.test(ein.value)){ rueck(r, false, 'Eine Forschungsfrage braucht mehr als die ganze Tabelle: eine Bedingung, eine Sortierung oder eine Aggregatfunktion.'); wackeln(p); return; }
+      if (ant.value.trim().length < 5){ rueck(r, false, 'Beantworte deine Frage in einem Satz.'); wackeln(p); return; }
+      stand.bericht = {frage: fr.value.trim(), sql: ein.value.trim(), antwort: ant.value.trim()}; speichern();
+      erfolg(k, r, 'Missionsbericht gespeichert. Er steht gleich auf der Logbuchseite.', weiter);
+    }}, 'Bericht speichern');
+    const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Eigene Expedition'),
+      el('h2', {}, 'Stell dem Katalog eine eigene Frage.'),
+      el('p', {}, 'Deine Antwort geht nach der Landung als Forschungsbericht an die Station.'),
+      el('p', {class:'leise'}, 'Ideen zum Antippen oder eine eigene Frage:'),
+      el('div', {class:'kacheln'}, ...vorschlaege.map(v => el('div', {class:'kachel', onclick: () => { fr.value = v; }}, v))),
+      el('div', {class:'etikett', style:'margin-top:10px'}, '1 · Forschungsfrage'), fr,
+      el('div', {class:'etikett', style:'margin-top:14px'}, '2 · Abfrage'), ein, TABELLEN(),
+      el('div', {class:'zeile rechts', style:'margin-top:8px'}, el('button', {onclick: ausfuehren}, '▶ Ausführen')), aus,
+      el('div', {class:'etikett', style:'margin-top:14px'}, '3 · Antwort'), ant,
+      el('div', {class:'zeile rechts', style:'margin-top:14px'}, k), r);
+    b.append(p);
+  },
+
+  logbuchEintragen('Kapitel 5: Abschnitt 1 bis 3', [
+    ['Abschnitt 1: Vorgehen bei einer Abfrage', () => el('div', {},
+      tabelle(['Frage', 'SQL', ''], [['1. In welcher Tabelle steht es?', 'FROM', ''], ['2. Welche Spalten will ich sehen?', 'SELECT', 'Projektion'],
+        ['3. Welche Zeilen brauche ich?', 'WHERE', 'Selektion'], ['4. Soll gezählt oder gerechnet werden?', 'COUNT, MIN, MAX, AVG, SUM', 'Aggregatfunktion'],
+        ['5. Wie werden Bedingungen verknüpft?', '= <> < > <= >=, AND, OR, NOT', 'Operatoren']]))],
+    ['Abschnitt 2: Werkzeuge der Profis', () => el('div', {},
+      tabelle(['Werkzeug', 'bewirkt', 'Beispiel'], [['ORDER BY … ASC / DESC', 'sortiert auf- oder absteigend', 'ORDER BY radius DESC'], ['DISTINCT', 'zeigt gleiche Zeilen nur einmal', 'SELECT DISTINCT stern'],
+        ['LIKE', 'vergleicht mit einem Muster, % für beliebig viele Zeichen', 'WHERE name LIKE "Kepler%"'], ['AS', 'benennt eine Spalte', 'AVG(temperatur) AS durchschnitt']]))],
+    ['Abschnitt 3: Missionsbericht', () => stand.bericht ? el('div', {},
+      el('p', {}, el('b', {}, 'Forschungsfrage: '), stand.bericht.frage), sqlKasten(stand.bericht.sql), el('p', {}, el('b', {}, 'Antwort: '), stand.bericht.antwort))
+      : el('p', {class:'leise'}, 'Noch keine Expedition gespeichert.')],
+  ]),
+
+  logbuchPruefen([
+    ['Wie heißt die Aggregatfunktion, die Datensätze zählt?', ['COUNT', 'COUNT(*)']],
+    ['Welches Zeichen steht bei LIKE für beliebig viele Zeichen?', ['%']],
+    ['Wie heißt das Auswählen von Zeilen mit WHERE?', ['Selektion']],
+  ]),
+
+  landung(),
+
+  funk('KOMMANDANTIN OKAFOR', () => [
+    'Aufgesetzt! Kepler steht auf <b>' + kandidat() + '</b>. Die ganze Station jubelt.',
+    'Du hast den Bordcomputer gerettet, die zweite Erde gefunden und Kepler sicher gelandet.' + (stand.bericht ? ' Dein Forschungsbericht ist auf dem Weg zur Station.' : ''),
+    'Mission erfüllt. Danke, Crew.'
+  ], 'Zur Missionsurkunde', KOMMANDANTIN),
+
+];
+
+/* ---------------------------------------------------------------
    Kapitel und Ablauf
 ---------------------------------------------------------------- */
 const KAPITEL = [
   {nr:1, titel:'Ankunft', ut:'Objekte und Klassen', schritte:K1},
   {nr:2, titel:'Der Katalog', ut:'Tabellen und Datenbanken', schritte:K2},
   {nr:3, titel:'Der Bordcomputer', ut:'Abfragen mit SQL', schritte:K3},
-  {nr:4, titel:'Die zweite Erde', ut:'Bedingungen verknüpfen', schritte:null},
-  {nr:5, titel:'Landung', ut:'Eigene Expedition', schritte:null},
+  {nr:4, titel:'Die zweite Erde', ut:'Bedingungen verknüpfen', schritte:K4},
+  {nr:5, titel:'Landung', ut:'Werkzeuge der Profis', schritte:K5},
 ];
 // Kapitelcodes: schalten auf einem anderen Gerät frei (Kapitel ab 2)
-const CODES = {ORBIT:2, NEBEL:3};
+function urkunde(){
+  const name = el('input', {placeholder:'Dein Name', 'aria-label':'Dein Name'});
+  const heute = new Date().toLocaleDateString('de-DE', {day:'numeric', month:'long', year:'numeric'});
+  return el('div', {class:'urkunde'},
+    el('div', {class:'etikett'}, 'Station ASTRA · 2231'), el('h1', {}, 'MISSIONSURKUNDE'),
+    el('p', {}, 'Die Mission Exoplanet wurde erfüllt von'), name,
+    el('p', {class:'leise nodruck', style:'font-size:13px'}, 'Der Name wird nirgends gespeichert.'),
+    el('div', {class:'gross'}, '🚀 Gelandet auf ' + kandidat()),
+    el('div', {class:'liste'}, ...['Bordcomputer gerettet: Klassen, Tabellen und SQL laufen wieder.', 'Zweite Erde gefunden: ' + kandidat() + '.', 'Sonde Kepler sicher gelandet.'].map(t => el('p', {}, '✓ ' + t))),
+    stand.bericht ? el('div', {class:'bericht'}, el('div', {class:'etikett'}, 'Forschungsbericht'),
+      el('p', {}, el('b', {}, stand.bericht.frage)), sqlKasten(stand.bericht.sql), el('p', {}, stand.bericht.antwort)) : null,
+    el('div', {class:'orbs'}, ...ORBS.map(o => el('i', {style:'background:' + o}))),
+    el('p', {class:'leise'}, heute + ' · Kommandantin Okafor'),
+    el('div', {class:'zeile nodruck', style:'justify-content:center;margin-top:10px'},
+      el('button', {class:'haupt', onclick: () => print()}, '🖨 Urkunde drucken'), el('button', {onclick: start}, 'Zur Übersicht')));
+}
+
+const CODES = {ORBIT:2, NEBEL:3, KOMET:4, TERRA:5};
 
 const buehne = document.getElementById('buehne');
-let zurueckAktion = null;
+let zurueckAktion = null, vorAktion = null;
 function kopf(k, i){
   const z = document.getElementById('zurueck');
   z.style.display = k && i > 0 && i < k.schritte.length ? '' : 'none';
+  document.getElementById('vor').style.display = k && i < k.schritte.length && i < ((stand.weitest || {})[k.nr] || 0) ? '' : 'none';
   document.getElementById('kaptitel').textContent = k ? 'Kapitel ' + k.nr + ' · ' + k.titel : 'Station ASTRA · 2187';
   const f = document.getElementById('fortschritt'); f.replaceChildren();
   if (k) k.schritte.forEach((_, j) => f.append(el('i', {class: j < i ? 'an' : j === i ? 'jetzt' : ''})));
 }
+function naechstesZiel(){
+  const k = KAPITEL.find(x => !stand.fertig[x.nr]);
+  if (!k) return '';
+  return k.nr === 1 ? 'Crew, Sonden und Module neu erfassen.' : ZIELE[k.nr - 1]()[1];
+}
 function start(){
-  zurueckAktion = null; aktuell = null;
+  zurueckAktion = null; vorAktion = null; aktuell = null;
+  // Wer ein Kapitel beendet hat, bevor das nächste gebaut war, bekommt es jetzt
+  KAPITEL.forEach(k => { if (k.schritte && stand.fertig[k.nr - 1] && !stand.frei[k.nr]){ stand.frei[k.nr] = true; speichern(); } });
   kopf(null);
   const ein = el('input', {placeholder:'Kapitelcode', style:'width:160px;text-transform:uppercase'});
   const r = el('div', {class:'rueck'});
@@ -1451,7 +2198,14 @@ function start(){
   ein.addEventListener('keydown', e => { if (e.key === 'Enter') code(); });
   buehne.replaceChildren(
     el('div', {class:'titel'}, el('div', {class:'etikett'}, 'Station ASTRA · 2187'), el('h1', {}, 'MISSION EXOPLANET'),
-      el('p', {class:'leise'}, 'Finde einen Planeten, der der Erde ähnelt.')),
+      el('p', {class:'leise'}, 'Finde eine zweite Erde und lande dort.')),
+    el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Missionsziel'),
+      el('h2', {style:'margin:.1em 0'}, 'Eine zweite Erde finden und dort eine Sonde landen.'),
+      missionstafel(),
+      etappeJetzt() < 0
+        ? el('div', {class:'zeile', style:'justify-content:space-between'}, el('p', {style:'color:var(--gruen);margin:0'}, '✓ Mission erfüllt: Kepler steht auf ' + kandidat() + '.'),
+            el('button', {class:'haupt', onclick: () => { kopf(null); buehne.replaceChildren(urkunde()); scrollTo({top:0}); }}, 'Missionsurkunde'))
+        : el('p', {class:'leise', style:'margin:.3em 0 0'}, 'Nächstes Ziel: ' + naechstesZiel())),
     el('div', {class:'karte-kap'}, KAPITEL.map((k, i) => {
       const offen = k.schritte && stand.frei[k.nr];
       const fertig = stand.fertig[k.nr];
@@ -1471,10 +2225,14 @@ function kapitel(k){
   function zeige(){
     scrollTo({top:0, behavior:'smooth'});
     if (i >= k.schritte.length) return ende();
+    stand.weitest = stand.weitest || {};
+    if (i > (stand.weitest[k.nr] || 0)){ stand.weitest[k.nr] = i; speichern(); }
     kopf(k, i);
-    buehne.replaceChildren();
+    buehne.replaceChildren(missionsleiste(k));
     aktuell = {k, i};
     zurueckAktion = () => { if (i > 0){ i--; stand.schritt[k.nr] = i; speichern(); zeige(); } };
+    vorAktion = () => { if (i < (stand.weitest[k.nr] || 0)){ i++; stand.schritt[k.nr] = i; speichern(); zeige(); } };
+    schrittKey = k.nr + '-' + i;
     k.schritte[i](buehne, () => { i++; stand.schritt[k.nr] = i; speichern(); zeige(); }, zurueckAktion);
   }
   function ende(){
@@ -1483,11 +2241,16 @@ function kapitel(k){
     if (naechstes && naechstes.schritte) stand.frei[naechstes.nr] = true;
     speichern(); kopf(k, k.schritte.length);
     const code = Object.keys(CODES).find(c => CODES[c] === k.nr + 1);
+    if (!naechstes){ buehne.replaceChildren(urkunde()); return; }
+    const [erreicht, weiterZiel] = ZIELE[k.nr]();
     buehne.replaceChildren(el('div', {class:'panel', style:'text-align:center'},
       el('span', {html:`<svg class="abzeichen" viewBox="0 0 100 100"><defs><radialGradient id="ab"><stop offset="0" stop-color="#ffe2a8"/><stop offset="1" stop-color="#d9822b"/></radialGradient></defs>
         <circle cx="50" cy="50" r="30" fill="url(#ab)"/><ellipse cx="50" cy="50" rx="46" ry="14" fill="none" stroke="#4fd1ff" stroke-width="3" transform="rotate(-20 50 50)"/>
         <circle cx="90" cy="38" r="4" fill="#4fd1ff"/></svg>`}),
       el('div', {class:'etikett'}, 'Kapitel ' + k.nr + ' abgeschlossen'), el('h2', {}, k.titel + ': geschafft!'),
+      el('div', {class:'missionsstand'}, el('div', {class:'etikett'}, 'Missionsstand'),
+        el('p', {style:'color:var(--gruen)'}, '✓ ' + erreicht), weiterZiel ? el('p', {}, el('b', {}, 'Nächstes Ziel: '), weiterZiel) : null,
+        missionstafel()),
       code ? el('div', {}, el('p', {class:'leise'}, 'Kapitelcode für ein anderes Gerät:'), el('div', {class:'kapcode'}, code)) : null,
       naechstes && naechstes.schritte ? el('button', {class:'haupt', onclick: () => kapitel(naechstes)}, 'Weiter zu Kapitel ' + naechstes.nr)
         : el('p', {}, naechstes ? 'Kapitel ' + naechstes.nr + ' wird bald freigeschaltet.' : ''),
@@ -1520,6 +2283,7 @@ document.getElementById('nachschlagen').addEventListener('click', nachschlagen);
 document.getElementById('heim').addEventListener('click', start);
 document.getElementById('uebersicht').addEventListener('click', start);
 document.getElementById('zurueck').addEventListener('click', () => { if (zurueckAktion) zurueckAktion(); });
+document.getElementById('vor').addEventListener('click', () => { if (vorAktion) vorAktion(); });
 start();
 </script>
 </body>
