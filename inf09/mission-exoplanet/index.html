@@ -94,6 +94,10 @@ code,.code{font-family:var(--mono);font-size:.92em}
 .strahl .pkt.jetzt i{border-color:var(--cyan);box-shadow:0 0 0 4px #4fd1ff33}
 .strahl .pkt.fertig{color:var(--gruen)}
 .strahl .pkt.jetzt{color:var(--cyan);font-weight:700}
+.strahl.kompakt{max-width:520px;margin:6px auto 0}
+.strahl.kompakt::before,.strahl.kompakt .fuell{top:6px}
+.strahl.kompakt .pkt i{width:14px;height:14px;border-width:2px;font-size:9px;line-height:10px}
+.strahl.kompakt .pkt.jetzt i{box-shadow:0 0 0 3px #4fd1ff33}
 .mission .naechst{font-size:14px;color:var(--leise);margin-top:6px}
 .missionsstand{margin:14px auto 4px;max-width:560px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--linie);background:#ffffff08}
 .missionsstand p{margin:.25em 0}
@@ -847,15 +851,15 @@ function missionsleiste(k){
     etappenleiste(k.nr));
 }
 // Zahlenstrahl der drei Etappen: Startseite und Kapitelende
-function missionstafel(){
+function missionstafel(kompakt){
   const jetzt = etappeJetzt(), n = ETAPPEN.length;
   const weit = jetzt < 0 ? n - 1 : jetzt;
-  return el('div', {class:'strahl'},
+  return el('div', {class:'strahl' + (kompakt ? ' kompakt' : '')},
     el('div', {class:'fuell', style:'width:' + (weit / (n - 1) * 58) + '%'}),
     ...ETAPPEN.map((e, i) => {
       const f = etappeFertig(e), z = i === jetzt;
       return el('div', {class:'pkt' + (f ? ' fertig' : z ? ' jetzt' : '')},
-        el('i', {}, f ? '✓' : ''), el('div', {}, e.titel), el('div', {style:'font-size:12px;opacity:.8'}, e.sub));
+        el('i', {}, f ? '✓' : ''), el('div', {}, e.titel), kompakt ? null : el('div', {style:'font-size:12px;opacity:.8'}, e.sub));
     }));
 }
 // Landesequenz in Kapitel 5: fünf Systeme, je eines pro Abfrage
@@ -2210,7 +2214,7 @@ function start(){
     el('div', {class:'titel'}, el('div', {class:'etikett'}, 'Station ASTRA · 2187'), el('h1', {}, 'MISSION EXOPLANET'),
       el('p', {class:'leise'}, 'Finde eine zweite Erde und lande dort.')),
     el('div', {class:'mission'},
-      el('div', {class:'etappen', style:'justify-content:center;font-size:14px'}, ...etappenleiste().childNodes),
+      missionstafel(true),
       etappeJetzt() < 0
         ? el('div', {class:'naechst'}, el('button', {class:'klein', onclick: () => { kopf(null); buehne.replaceChildren(urkunde()); scrollTo({top:0}); }}, 'Missionsurkunde'))
         : null),
