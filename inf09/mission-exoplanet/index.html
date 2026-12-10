@@ -2210,11 +2210,10 @@ function start(){
     el('div', {class:'titel'}, el('div', {class:'etikett'}, 'Station ASTRA · 2187'), el('h1', {}, 'MISSION EXOPLANET'),
       el('p', {class:'leise'}, 'Finde eine zweite Erde und lande dort.')),
     el('div', {class:'mission'},
-      missionstafel(),
+      el('div', {class:'etappen', style:'justify-content:center;font-size:14px'}, ...etappenleiste().childNodes),
       etappeJetzt() < 0
-        ? el('div', {class:'naechst'}, el('span', {style:'color:var(--gruen)'}, '✓ Mission erfüllt: Kepler steht auf ' + kandidat() + '. '),
-            el('button', {class:'klein', onclick: () => { kopf(null); buehne.replaceChildren(urkunde()); scrollTo({top:0}); }}, 'Missionsurkunde'))
-        : el('div', {class:'naechst'}, 'Nächstes Ziel: ' + naechstesZiel())),
+        ? el('div', {class:'naechst'}, el('button', {class:'klein', onclick: () => { kopf(null); buehne.replaceChildren(urkunde()); scrollTo({top:0}); }}, 'Missionsurkunde'))
+        : null),
     el('div', {class:'karte-kap'}, KAPITEL.map((k, i) => {
       const offen = k.schritte && stand.frei[k.nr];
       const fertig = stand.fertig[k.nr];
