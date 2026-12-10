@@ -72,29 +72,40 @@ code,.code{font-family:var(--mono);font-size:.92em}
 .mleiste .mziel{color:var(--leise)}
 .mleiste .mziel b{color:var(--text)}
 .etappen{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.etappen .et{padding:3px 10px;border-radius:999px;border:1px solid var(--linie);color:var(--leise);white-space:nowrap}
-.etappen .et.fertig{border-color:var(--gruen);color:var(--gruen)}
-.etappen .et.jetzt{border-color:var(--cyan);color:var(--nacht);background:var(--cyan);font-weight:700}
+.etappen .et{color:var(--leise);white-space:nowrap}
+.etappen .et::before{content:'○ '}
+.etappen .et.fertig{color:var(--gruen)}
+.etappen .et.fertig::before{content:'✓ '}
+.etappen .et.jetzt{color:var(--cyan);font-weight:700}
+.etappen .et.jetzt::before{content:'● '}
 .etappen .pf{color:var(--leise)}
-/* Missionstafel auf der Startseite und am Kapitelende */
-.tafel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 6px}
-.tafel .st{padding:12px;border-radius:14px;border:1px solid var(--linie);background:#ffffff08;text-align:center}
-.tafel .st .ic{font-size:28px}
-.tafel .st .tt{font-weight:800}
-.tafel .st .sub{font-size:13px;color:var(--leise)}
-.tafel .st .zu{font-size:13px;margin-top:4px}
-.tafel .st.fertig{border-color:var(--gruen)}
-.tafel .st.fertig .zu{color:var(--gruen)}
-.tafel .st.jetzt{border-color:var(--cyan);box-shadow:0 0 18px #4fd1ff33}
-.tafel .st.jetzt .zu{color:var(--cyan)}
-.tafel .st.offen{opacity:.55}
+/* Missionsstrahl auf der Startseite und am Kapitelende: bewusst keine Karten,
+   damit er nicht wie die anklickbaren Kapitel aussieht */
+.mission{text-align:center;margin:4px auto 18px;max-width:640px}
+.mission .ziel{font-size:15px;color:var(--leise)}
+.mission .ziel b{color:var(--text)}
+.strahl{position:relative;display:flex;justify-content:space-between;margin:12px 0 4px;padding:0 6%}
+.strahl::before{content:'';position:absolute;left:21%;right:21%;top:9px;height:2px;background:var(--linie)}
+.strahl .fuell{position:absolute;left:21%;top:9px;height:2px;background:var(--gruen)}
+.strahl .pkt{position:relative;width:30%;text-align:center;font-size:13px;color:var(--leise)}
+.strahl .pkt i{display:block;width:20px;height:20px;margin:0 auto 4px;border-radius:50%;background:var(--nacht);border:2px solid var(--linie);
+  font-style:normal;font-size:12px;line-height:16px;color:var(--nacht);font-weight:800}
+.strahl .pkt.fertig i{background:var(--gruen);border-color:var(--gruen)}
+.strahl .pkt.jetzt i{border-color:var(--cyan);box-shadow:0 0 0 4px #4fd1ff33}
+.strahl .pkt.fertig{color:var(--gruen)}
+.strahl .pkt.jetzt{color:var(--cyan);font-weight:700}
+.mission .naechst{font-size:14px;color:var(--leise);margin-top:6px}
 .missionsstand{margin:14px auto 4px;max-width:560px;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid var(--linie);background:#ffffff08}
 .missionsstand p{margin:.25em 0}
 /* Landesequenz */
 .lande{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-.lande span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--linie);color:var(--leise)}
-.lande span.fertig{border-color:var(--gruen);color:var(--gruen)}
-.lande span.jetzt{border-color:var(--amber);color:var(--amber);font-weight:700}
+.lande{gap:4px 14px}
+.lande span{font-size:13px;color:var(--leise)}
+.lande span::before{content:'○ '}
+.lande span.fertig{color:var(--gruen)}
+.lande span.fertig::before{content:'✓ '}
+.lande span.jetzt{color:var(--amber);font-weight:700}
+.lande span.jetzt::before{content:'● '}
 .landeszene{width:100%;border-radius:16px;display:block;background:#000}
 .telemetrie{font-family:var(--mono);font-size:15px;color:var(--cyan);min-height:3.2em;margin-top:10px;white-space:pre-line}
 /* Urkunde */
@@ -225,8 +236,6 @@ textarea.sqlein{width:100%;font-family:var(--mono);font-size:17px;line-height:1.
 textarea.sqlein:focus{outline:2px solid var(--cyan);outline-offset:1px}
 @media (max-width:640px){
   .mleiste .mziel{display:none}
-  .tafel{grid-template-columns:1fr}
-  .tafel .st{display:flex;align-items:center;gap:10px;text-align:left}
   #fortschritt,#kopf .kap,.lang-text{display:none}
   #kopf{gap:8px;padding:8px 12px}
   #kopf .logo{flex:1;font-size:10px;letter-spacing:.06em;white-space:normal;line-height:1.15;min-width:0}
@@ -825,7 +834,7 @@ function etappenleiste(nr){
   ETAPPEN.forEach((e, i) => {
     if (i) teile.push(el('span', {class:'pf'}, '›'));
     const f = etappeFertig(e);
-    teile.push(el('span', {class:'et' + (i === jetzt ? ' jetzt' : f ? ' fertig' : '')}, (f && i !== jetzt ? '✓ ' : '') + e.titel));
+    teile.push(el('span', {class:'et' + (i === jetzt ? ' jetzt' : f ? ' fertig' : '')}, e.titel));
   });
   return el('div', {class:'etappen'}, ...teile);
 }
@@ -837,16 +846,17 @@ function missionsleiste(k){
     el('span', {class:'mziel', html:'🎯 <b>Mission:</b> eine zweite Erde finden und dort landen · Etappe ' + (ETAPPEN.indexOf(e) + 1) + ' von 3' + detail}),
     etappenleiste(k.nr));
 }
-// große Tafel: Startseite und Kapitelende
+// Zahlenstrahl der drei Etappen: Startseite und Kapitelende
 function missionstafel(){
-  const jetzt = etappeJetzt();
-  return el('div', {class:'tafel'}, ...ETAPPEN.map((e, i) => {
-    const f = etappeFertig(e), z = i === jetzt;
-    let zu = f ? '✓ erreicht' : z ? 'läuft' : 'noch gesperrt';
-    if (!f && i === 0) zu += ' · ' + e.kap.filter(n => stand.fertig[n]).length + ' von 3 Systemen online';
-    return el('div', {class:'st' + (f ? ' fertig' : z ? ' jetzt' : ' offen')},
-      el('div', {class:'ic'}, e.ic), el('div', {}, el('div', {class:'tt'}, e.titel), el('div', {class:'sub'}, e.sub), el('div', {class:'zu'}, zu)));
-  }));
+  const jetzt = etappeJetzt(), n = ETAPPEN.length;
+  const weit = jetzt < 0 ? n - 1 : jetzt;
+  return el('div', {class:'strahl'},
+    el('div', {class:'fuell', style:'width:' + (weit / (n - 1) * 58) + '%'}),
+    ...ETAPPEN.map((e, i) => {
+      const f = etappeFertig(e), z = i === jetzt;
+      return el('div', {class:'pkt' + (f ? ' fertig' : z ? ' jetzt' : '')},
+        el('i', {}, f ? '✓' : ''), el('div', {}, e.titel), el('div', {style:'font-size:12px;opacity:.8'}, e.sub));
+    }));
 }
 // Landesequenz in Kapitel 5: fünf Systeme, je eines pro Abfrage
 const LANDESYSTEME = ['Navigation', 'Sternkarte', 'Funk', 'Messgeräte', 'Heizung'];
@@ -854,7 +864,7 @@ function landeleiste(system, text){
   return () => {
     const nr = LANDESYSTEME.indexOf(system);
     return el('div', {},
-      el('div', {class:'lande'}, ...LANDESYSTEME.map((s, i) => el('span', {class: i < nr ? 'fertig' : i === nr ? 'jetzt' : ''}, (i < nr ? '✓ ' : '') + s))),
+      el('div', {class:'lande'}, ...LANDESYSTEME.map((s, i) => el('span', {class: i < nr ? 'fertig' : i === nr ? 'jetzt' : ''}, s))),
       el('div', {class:'funk', style:'margin-bottom:10px'}, computer(48), el('div', {class:'text'}, el('div', {class:'wer'}, 'LANDEEINHEIT KEPLER · ' + system.toUpperCase()), text)));
   };
 }
@@ -2199,13 +2209,12 @@ function start(){
   buehne.replaceChildren(
     el('div', {class:'titel'}, el('div', {class:'etikett'}, 'Station ASTRA · 2187'), el('h1', {}, 'MISSION EXOPLANET'),
       el('p', {class:'leise'}, 'Finde eine zweite Erde und lande dort.')),
-    el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Missionsziel'),
-      el('h2', {style:'margin:.1em 0'}, 'Eine zweite Erde finden und dort eine Sonde landen.'),
+    el('div', {class:'mission'},
       missionstafel(),
       etappeJetzt() < 0
-        ? el('div', {class:'zeile', style:'justify-content:space-between'}, el('p', {style:'color:var(--gruen);margin:0'}, '✓ Mission erfüllt: Kepler steht auf ' + kandidat() + '.'),
-            el('button', {class:'haupt', onclick: () => { kopf(null); buehne.replaceChildren(urkunde()); scrollTo({top:0}); }}, 'Missionsurkunde'))
-        : el('p', {class:'leise', style:'margin:.3em 0 0'}, 'Nächstes Ziel: ' + naechstesZiel())),
+        ? el('div', {class:'naechst'}, el('span', {style:'color:var(--gruen)'}, '✓ Mission erfüllt: Kepler steht auf ' + kandidat() + '. '),
+            el('button', {class:'klein', onclick: () => { kopf(null); buehne.replaceChildren(urkunde()); scrollTo({top:0}); }}, 'Missionsurkunde'))
+        : el('div', {class:'naechst'}, 'Nächstes Ziel: ' + naechstesZiel())),
     el('div', {class:'karte-kap'}, KAPITEL.map((k, i) => {
       const offen = k.schritte && stand.frei[k.nr];
       const fertig = stand.fertig[k.nr];
