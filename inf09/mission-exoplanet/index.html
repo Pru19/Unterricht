@@ -1284,6 +1284,8 @@ const K2 = [
       const ist = {}; sp.forEach(z => ist[z._a.value.trim().toLowerCase()] = z);
       const fehler = (t) => { rueck(r, false, t); wackeln(p); };
       if (name.value.trim().toLowerCase() !== 'sonde') return fehler('Die Tabelle soll Sonde heißen, wie die Klasse.');
+      const mitDp = sp.find(z => z._a.value.includes(':'));
+      if (mitDp) return fehler('Lass den Doppelpunkt weg. In SQL steht nur der Name, hier also ' + mitDp._a.value.replace(/:/g, '').trim().toLowerCase() + '.');
       for (const a of Object.keys(TYP_SONDE)) if (!ist[a]) return fehler('Es fehlt das Attribut ' + a + '.');
       const extra = Object.keys(ist).find(a => !(a in TYP_SONDE));
       if (extra) return fehler(extra + ' steht nicht im Tabellenschema von Sonde.');
