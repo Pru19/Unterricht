@@ -1545,6 +1545,7 @@ function ergebnistabelle(res){
 // Vergleich mit einer Musterabfrage: gleiche Spalten (Reihenfolge egal), gleiche Datensätze.
 // o.nurWerte: nur die Werte zählen, nicht die Spaltennamen (Aggregatfunktionen ohne AS).
 // o.sortiert: Name der Spalte, deren Reihenfolge stimmen muss (ORDER BY).
+// o.spaltenFrei: weitere Spalten erlaubt; die Spalten der Musterabfrage müssen dabei sein.
 function wieMuster(res, d, muster, o={}){
   const soll = d.exec(muster)[0];
   if (o.nurWerte){
@@ -1557,7 +1558,7 @@ function wieMuster(res, d, muster, o={}){
   const ist = res.columns.map(c => c.toLowerCase()), will = soll.columns.map(c => c.toLowerCase());
   const fehlt = will.find(c => !ist.includes(c));
   if (fehlt) return 'In der Ergebnistabelle fehlt die Spalte ' + fehlt + '.';
-  const zuviel = ist.find(c => !will.includes(c));
+  const zuviel = o.spaltenFrei ? null : ist.find(c => !will.includes(c));
   if (zuviel) return 'Die Spalte ' + zuviel + ' ist nicht gefragt.';
   if (res.values.length !== soll.values.length)
     return 'Die Ergebnistabelle hat ' + res.values.length + ' Datensätze, gesucht sind ' + (res.values.length > soll.values.length ? 'weniger' : 'mehr') + '. Prüfe die Bedingung.';
@@ -1583,6 +1584,7 @@ function konsole(o){
     const aus = el('div');
     let letztes = null;
     async function ausfuehren(){
+      if (!ein.value.trim()){ aus.replaceChildren(); rueck(r, false, 'Das Eingabefeld ist noch leer: Schreib zuerst deine Abfrage.'); return null; }
       const d = await katalogDB();
       try {
         letztes = abfrage(d, ein.value);
@@ -1635,6 +1637,8 @@ function dfdAbfrage(){
     <ellipse cx="220" cy="132" rx="92" ry="28" fill="#FFF4EE" stroke="#F26522" stroke-width="2.5"/><text x="220" y="138" text-anchor="middle" font-size="18" fill="#000">Abfrage</text>
     <rect x="130" y="198" width="180" height="48" fill="#FBEEF2" stroke="#A50034" stroke-width="2.5"/><text x="220" y="228" text-anchor="middle" font-size="18" fill="#000">Ergebnistabelle</text></svg>`});
 }
+// Spätere Aufträge nennen die Spalten nicht mehr (Rückmeldung der Lehrkraft, 15.12.26).
+const SPALTEN_SELBST = 'Lass dir dafür name anzeigen und die Spalten, an denen man sieht, dass das Ergebnis stimmt.';
 const AUFBAU = '<span class="kw">SELECT</span> name, stern\n<span class="kw">FROM</span> Planet\n<span class="kw">WHERE</span> stern = "TRAPPIST-1";';
 
 const K3 = [
@@ -1683,24 +1687,24 @@ const K3 = [
     frage:'Welche Planeten sind kleiner als die Erde?', auftrag:'Lass dir dafür name und radius anzeigen.',
     tipps:['Bau die Abfrage wie die Beispiele: SELECT … FROM … WHERE …', 'Die Größe eines Planeten steht in der Spalte radius.', '„kleiner als“ schreibt man mit <.'],
     hinweis:'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.',
-    vorgabe:'SELECT ', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
+    vorgabe:'', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
 
   konsole({etikett:'Auftrag 2',
     frage:'Welche Planeten wurden nicht mit der Transitmethode entdeckt?', auftrag:'Lass dir dafür name und methode anzeigen.',
     tipps:['Sieh dir die Spalte methode an: SELECT * FROM Planet ausführen und in der Tabelle nach rechts scrollen.', 'Transit ist Text und steht deshalb in Anführungszeichen.', '„nicht gleich“ schreibt man <>.'],
-    vorgabe:'SELECT ', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
+    vorgabe:'', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
 
   konsole({etikett:'Auftrag 3',
     frage:'Welche Planeten sind weniger als 50 Lichtjahre entfernt?', auftrag:'Lass dir dafür alle Spalten anzeigen.',
     tipps:['Ein Zeichen steht für alle Spalten.', 'Die Entfernung in Lichtjahren steht in der Spalte entfernung.'],
-    vorgabe:'SELECT ', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
+    vorgabe:'', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
 
   konsole({etikett:'Mission',
     oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
       'Für Leben braucht es flüssiges Wasser. Wird es auf einem Planeten 100 °C heiß, ist das Wasser verdampft.')),
-    frage:'Auf welchen Planeten ist es kälter als 100 °C?', auftrag:'Lass dir dafür name und temperatur anzeigen.',
-    tipps:['Die Temperatur in °C steht in der Spalte temperatur.', '„unter 100“ heißt: kleiner als 100.'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
+    frage:'Auf welchen Planeten ist es kälter als 100 °C?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
+    tipps:['Die Temperatur in °C steht in der Spalte temperatur.', '„unter 100“ heißt: kleiner als 100.', 'Zur Kontrolle gehört die Spalte, die in der Bedingung steht.'],
+    vorgabe:'', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
     gut: res => res.values.length + ' Planeten, aber viele davon sind eiskalt. Für „über 0 °C und unter 100 °C“ brauchst du zwei Bedingungen auf einmal: Kapitel 4.'}),
 
   logbuchEintragen('Kapitel 3: Abschnitt 1 bis 4', [
@@ -1827,18 +1831,18 @@ const K4 = [
   konsole({etikett:'Auftrag 1',
     frage:'Welche Planeten sind weniger als 100 Lichtjahre entfernt und kleiner als die Erde?', auftrag:'Lass dir dafür name, entfernung und radius anzeigen.',
     tipps:['Zwei Bedingungen, die beide gelten müssen.', 'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.'],
-    vorgabe:'SELECT ', muster:'SELECT name, entfernung, radius FROM Planet WHERE entfernung < 100 AND radius < 1'}),
+    vorgabe:'', muster:'SELECT name, entfernung, radius FROM Planet WHERE entfernung < 100 AND radius < 1'}),
 
   konsole({etikett:'Auftrag 2',
-    frage:'Auf welchen Planeten ist es extrem: kälter als −100 °C oder heißer als 500 °C?', auftrag:'Lass dir dafür name und temperatur anzeigen.',
+    frage:'Auf welchen Planeten ist es extrem: kälter als −100 °C oder heißer als 500 °C?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
     tipps:['Kein Planet ist beides zugleich. Welche Verknüpfung passt?', 'Eine negative Zahl schreibst du mit Minus: -100.'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < -100 OR temperatur > 500',
+    vorgabe:'', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < -100 OR temperatur > 500',
     gut: res => 'Richtig: ' + res.values.length + ' Planeten, auf denen niemand landen will.'}),
 
   konsole({etikett:'Auftrag 3',
-    frage:'Welche Planeten wurden mit der Transitmethode entdeckt, kreisen aber nicht um den Stern TRAPPIST-1?', auftrag:'Lass dir dafür name, stern und methode anzeigen.',
+    frage:'Welche Planeten wurden mit der Transitmethode entdeckt, kreisen aber nicht um den Stern TRAPPIST-1?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
     tipps:['Zwei Bedingungen, die beide gelten müssen: „aber“ heißt hier „und“.', '„nicht um TRAPPIST-1“: NOT stern = "TRAPPIST-1" oder stern <> "TRAPPIST-1".'],
-    vorgabe:'SELECT ', muster:'SELECT name, stern, methode FROM Planet WHERE methode = \'Transit\' AND NOT stern = \'TRAPPIST-1\''}),
+    vorgabe:'', muster:'SELECT name, stern, methode FROM Planet WHERE methode = \'Transit\' AND NOT stern = \'TRAPPIST-1\''}),
 
   funk('KOMMANDANTIN OKAFOR', [
     'Jetzt die eigentliche Suche. Eine Warnung vorab: Die Temperaturen im Katalog sind ohne Lufthülle berechnet. So gerechnet hätte die Erde nur <b>−18 °C</b>.',
@@ -1848,7 +1852,7 @@ const K4 = [
   konsole({etikett:'Mission',
     frage:'Welche Planeten sind wärmer als −50 °C, kälter als 50 °C und haben einen Radius unter 2 Erdradien?', auftrag:'Lass dir dafür name, temperatur, radius und entfernung anzeigen.',
     tipps:['Drei Bedingungen, die alle gelten müssen: zweimal AND.', 'Die Temperatur braucht zwei Bedingungen: temperatur > -50 AND temperatur < 50'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2',
+    vorgabe:'', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2',
     gut: res => res.values.length + ' Kandidaten. Doch manche sind Tausende Lichtjahre entfernt.'}),
 
   konsole({etikett:'Mission',
@@ -1856,7 +1860,7 @@ const K4 = [
       'Weiter als 100 Lichtjahre schafft keine unserer Sonden.')),
     frage:'Welche dieser Kandidaten sind weniger als 100 Lichtjahre entfernt?', auftrag:'Lass dir dafür wieder name, temperatur, radius und entfernung anzeigen.',
     tipps:['Mit „‹ Zurück“ siehst du deine Abfrage von eben. Kopier sie, komm mit „Weiter ›“ hierher zurück und häng eine vierte Bedingung an.'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2 AND entfernung < 100',
+    vorgabe:'', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2 AND entfernung < 100',
     gut:'Vier Kandidaten bleiben übrig.'}),
 
   // Der beste Kandidat
@@ -1884,9 +1888,9 @@ const K4 = [
   konsole({etikett:'Sonden',
     oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
       'Unser Kandidat kreist um TRAPPIST-1. Vielleicht ist schon eine Sonde dorthin unterwegs?')),
-    frage:'Welche Sonden fliegen nach TRAPPIST-1 und sind noch aktiv?', auftrag:'Lass dir dafür name und ziel anzeigen.',
+    frage:'Welche Sonden fliegen nach TRAPPIST-1 und sind noch aktiv?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
     tipps:['Die Sonden stehen in der Tabelle Sonde.', 'Gefragt sind nur Sonden, die noch aktiv sind. aktiv ist ein Boolean: aktiv = TRUE.'],
-    vorgabe:'SELECT ', muster:'SELECT name, ziel FROM Sonde WHERE ziel = \'TRAPPIST-1\' AND aktiv = TRUE',
+    vorgabe:'', muster:'SELECT name, ziel, aktiv FROM Sonde WHERE ziel = \'TRAPPIST-1\' AND aktiv = TRUE',
     gut:'Kepler und Herschel sind schon unterwegs. Die Station richtet ihre Antennen auf TRAPPIST-1. Kepler soll landen.'}),
 
   logbuchEintragen('Kapitel 4: Abschnitt 1 bis 4', [
