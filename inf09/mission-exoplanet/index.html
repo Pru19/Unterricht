@@ -789,7 +789,7 @@ function klassenkarte(name, attribute){
   return el('div', {class:'kkarte'}, el('div', {class:'k'}, name), ...attribute.map(a => el('div', {class:'r', html:a})));
 }
 function gross(t){ return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t; }
-function wertText(v){ return typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'wahr' : 'falsch') : '"' + v + '"'; }
+function wertText(v){ return typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : '"' + v + '"'; }
 function objektkarte(kopf, attribute, werte){
   return el('div', {class:'okarte'}, el('div', {class:'k'}, kopf),
     ...attribute.map((a,i) => el('div', {class:'r'}, a + ' = ' + wertText(werte[i]))));
@@ -804,7 +804,7 @@ function einheit(spalte){
 function tabelle(spalten, zeilen, o={}){
   const t = el('table', {class:'daten'});
   t.append(el('tr', {}, ...spalten.map(s => el('th', {html: s + einheit(s)}))));
-  for (const z of zeilen) t.append(el('tr', {}, ...z.map(w => el('td', {}, w === true ? 'wahr' : w === false ? 'falsch' : w == null ? '' : String(w)))));
+  for (const z of zeilen) t.append(el('tr', {}, ...z.map(w => el('td', {}, w === true ? 'TRUE' : w === false ? 'FALSE' : w == null ? '' : String(w)))));
   if (spalten.length > 6) t.classList.add('eng');
   const w = el('div', {class:'tabwrap' + (o.lang ? ' lang' : '')}, t);
   const hinweis = el('div', {class:'mehr'}, 'Die Tabelle hat weitere Spalten: seitlich scrollen ⇢');
@@ -1144,12 +1144,12 @@ const K2 = [
   sortieren({etikett:'Datentypen', frage:'Der Bordcomputer muss wissen, welche Art von Wert in einer Spalte steht. Sortiere.',
     mono:true,
     faecher:[{id:'String', titel:'String', sub:'Text'}, {id:'Integer', titel:'Integer', sub:'ganze Zahl'},
-      {id:'Float', titel:'Float', sub:'Kommazahl'}, {id:'Boolean', titel:'Boolean', sub:'wahr oder falsch'}, {id:'Date', titel:'Date', sub:'Datum'}],
+      {id:'Float', titel:'Float', sub:'Kommazahl'}, {id:'Boolean', titel:'Boolean', sub:'TRUE oder FALSE'}, {id:'Date', titel:'Date', sub:'Datum'}],
     kacheln:[{t:'name = "Kepler"', ziel:'String'}, {t:'ziel = "TRAPPIST-1"', ziel:'String'},
       {t:'funkkennung = "007"', ziel:'String', tipp:'Die Anführungszeichen zeigen: "007" ist Text. Mit einer Funkkennung wird nicht gerechnet, und als Zahl ginge die 0 vorne verloren.'},
       {t:'startjahr = 2179', ziel:'Integer'}, {t:'crew = 17', ziel:'Integer'},
       {t:'radius = 0,91', ziel:'Float'}, {t:'entfernung = 40,5', ziel:'Float'},
-      {t:'aktiv = wahr', ziel:'Boolean'}, {t:'andockbar = falsch', ziel:'Boolean'},
+      {t:'aktiv = TRUE', ziel:'Boolean'}, {t:'andockbar = FALSE', ziel:'Boolean'},
       {t:'gestartet = 12.05.2179', ziel:'Date'}],
     gut:'Alle Datentypen richtig.'}),
 
@@ -1178,7 +1178,7 @@ const K2 = [
     const r = el('div', {class:'rueck'});
     const t = el('table', {class:'daten'});
     const kopf = el('tr'); t.append(kopf);
-    const zellen = SONDEN.map(s => { const tr = el('tr', {}, ...spalten.map(a => el('td', {}, s[a] === true ? 'wahr' : s[a] === false ? 'falsch' : String(s[a])))); t.append(tr); return [...tr.children]; });
+    const zellen = SONDEN.map(s => { const tr = el('tr', {}, ...spalten.map(a => el('td', {}, s[a] === true ? 'TRUE' : s[a] === false ? 'FALSE' : String(s[a])))); t.append(tr); return [...tr.children]; });
     spalten.forEach((sp, j) => {
       const th = el('th', {class:'klick'}, sp);
       th.addEventListener('click', () => {
@@ -1233,7 +1233,7 @@ const K2 = [
       el('p', {}, 'Der Name der Tabelle mit ihren Attributen heißt ', el('span', {class:'leucht'}, 'Tabellenschema'), ', zum Beispiel ', el('code', {}, 'Sonde(name, ziel, startjahr, aktiv)'), '.'))],
     ['Abschnitt 2: Datentypen', () => el('div', {},
       tabelle(['Datentyp', 'Art des Werts', 'Beispiel aus dem Spiel'], [['String', 'Text', 'name = "Kepler"'], ['Integer', 'ganze Zahl', 'startjahr = 2179'],
-        ['Float', 'Kommazahl', 'radius = 0,91'], ['Boolean', 'wahr oder falsch', 'aktiv = wahr'], ['Date', 'Datum', 'gestartet = 12.05.2179']]),
+        ['Float', 'Kommazahl', 'radius = 0,91'], ['Boolean', 'TRUE oder FALSE', 'aktiv = TRUE'], ['Date', 'Datum', 'gestartet = 12.05.2179']]),
       el('p', {class:'leise'}, 'Eine Funkkennung wie "007" ist ein String. Als Zahl ginge die 0 vorne verloren.'),
       el('p', {}, 'Die Klassenkarte Sonde mit Datentypen steht schon gedruckt in deinem Logbuch.'))],
     ['Abschnitt 3: Primärschlüssel', () => el('div', {},
@@ -1311,7 +1311,7 @@ const K2 = [
     const neue = SONDEN.slice(0, 3);
     const ein = neue.map(() => ({name: el('input', {placeholder:'name'}), ziel: el('input', {placeholder:'ziel'}),
       startjahr: el('input', {placeholder:'startjahr', inputmode:'numeric', style:'width:110px'}),
-      aktiv: el('select', {}, el('option', {value:''}, 'aktiv?'), el('option', {value:'TRUE'}, 'wahr'), el('option', {value:'FALSE'}, 'falsch'))}));
+      aktiv: el('select', {}, el('option', {value:''}, 'aktiv?'), el('option', {value:'TRUE'}, 'TRUE'), el('option', {value:'FALSE'}, 'FALSE'))}));
     const vorschau = el('pre', {class:'sql'});
     const q = v => '"' + String(v).trim().replace(/"/g,'""') + '"';
     function befehle(){ return ein.map((e,i) => 'INSERT INTO Sonde (nr, name, ziel, startjahr, aktiv) VALUES (' + [i+1, q(e.name.value), q(e.ziel.value), e.startjahr.value.trim() || '?', e.aktiv.value || '?'].join(', ') + ');').join('\n'); }
@@ -1328,7 +1328,7 @@ const K2 = [
         const d = await datenbank(); d.run('CREATE TABLE IF NOT EXISTS Sonde (nr INTEGER PRIMARY KEY, name VARCHAR, ziel VARCHAR, startjahr INTEGER, aktiv BOOLEAN)'); d.run('DELETE FROM Sonde'); d.run(ausfuehrbar(befehle()));
         const res = d.exec('SELECT * FROM Sonde')[0];
         ergebnis.replaceChildren(el('div', {class:'etikett', style:'margin-top:10px'}, 'Der Bordcomputer zeigt die Tabelle Sonde'),
-          tabelle(res.columns, res.values.map(z => z.map((w,j) => res.columns[j] === 'aktiv' ? (w ? 'wahr' : 'falsch') : w))));
+          tabelle(res.columns, res.values.map(z => z.map((w,j) => res.columns[j] === 'aktiv' ? (w ? 'TRUE' : 'FALSE') : w))));
       } catch(e){ rueck(r, false, 'Der Bordcomputer meldet: ' + e.message); return; }
       erfolg(k, r, 'Drei Datensätze gespeichert.', weiter);
     }}, 'Speichern');
@@ -1545,6 +1545,7 @@ function ergebnistabelle(res){
 // Vergleich mit einer Musterabfrage: gleiche Spalten (Reihenfolge egal), gleiche Datensätze.
 // o.nurWerte: nur die Werte zählen, nicht die Spaltennamen (Aggregatfunktionen ohne AS).
 // o.sortiert: Name der Spalte, deren Reihenfolge stimmen muss (ORDER BY).
+// o.spaltenFrei: weitere Spalten erlaubt; die Spalten der Musterabfrage müssen dabei sein.
 function wieMuster(res, d, muster, o={}){
   const soll = d.exec(muster)[0];
   if (o.nurWerte){
@@ -1557,7 +1558,7 @@ function wieMuster(res, d, muster, o={}){
   const ist = res.columns.map(c => c.toLowerCase()), will = soll.columns.map(c => c.toLowerCase());
   const fehlt = will.find(c => !ist.includes(c));
   if (fehlt) return 'In der Ergebnistabelle fehlt die Spalte ' + fehlt + '.';
-  const zuviel = ist.find(c => !will.includes(c));
+  const zuviel = o.spaltenFrei ? null : ist.find(c => !will.includes(c));
   if (zuviel) return 'Die Spalte ' + zuviel + ' ist nicht gefragt.';
   if (res.values.length !== soll.values.length)
     return 'Die Ergebnistabelle hat ' + res.values.length + ' Datensätze, gesucht sind ' + (res.values.length > soll.values.length ? 'weniger' : 'mehr') + '. Prüfe die Bedingung.';
@@ -1583,6 +1584,7 @@ function konsole(o){
     const aus = el('div');
     let letztes = null;
     async function ausfuehren(){
+      if (!ein.value.trim()){ aus.replaceChildren(); rueck(r, false, 'Das Eingabefeld ist noch leer: Schreib zuerst deine Abfrage.'); return null; }
       const d = await katalogDB();
       try {
         letztes = abfrage(d, ein.value);
@@ -1610,12 +1612,19 @@ function konsole(o){
       if (tippNr >= o.tipps.length){ tippK.disabled = true; tippK.textContent = 'Keine weiteren Tipps'; }
       else tippK.textContent = '💡 Noch ein Tipp';
     }}, '💡 Tipp');
+    // Wer beim Abwandeln den Überblick verliert, holt die Ausgangsabfrage zurück
+    // (Wunsch der Lehrkraft, 21.12.26: viele ändern erst alles, dann reichen Klammern).
+    const zurueckK = o.vorgabe ? el('button', {onclick: () => {
+      ein.value = o.vorgabe; aus.replaceChildren(); r.className = 'rueck'; r.textContent = '';
+      merk(key, {sql: ein.value, geloest}); ein.focus();
+    }}, '↺ Ursprüngliche Abfrage') : null;
     const p = el('div', {class:'panel'}, el('div', {class:'etikett'}, o.etikett || 'Bordcomputer'),
       o.oben ? o.oben() : null, el('h2', {}, o.frage),
       o.auftrag ? el('p', {class:'auftrag'}, '→ ' + o.auftrag) : null,
       o.hinweis ? el('p', {class:'leise'}, o.hinweis) : null,
       el('div', {class:'konsole'}, ein, TABELLEN(),
-        el('div', {class:'zeile', style:'margin-top:8px;justify-content:space-between'}, o.tipps ? tippK : el('span'),
+        el('div', {class:'zeile', style:'margin-top:8px;justify-content:space-between'},
+          el('div', {class:'zeile'}, o.tipps ? tippK : null, zurueckK),
           el('div', {class:'zeile'}, los, k))), tipps, r, aus);
     b.append(p);
     if (geloest) ausfuehren().then(() => rueck(r, true, 'Schon gelöst: Das ist deine Abfrage von vorhin. Weiter geht es oben mit „Weiter ›“.'));
@@ -1635,6 +1644,8 @@ function dfdAbfrage(){
     <ellipse cx="220" cy="132" rx="92" ry="28" fill="#FFF4EE" stroke="#F26522" stroke-width="2.5"/><text x="220" y="138" text-anchor="middle" font-size="18" fill="#000">Abfrage</text>
     <rect x="130" y="198" width="180" height="48" fill="#FBEEF2" stroke="#A50034" stroke-width="2.5"/><text x="220" y="228" text-anchor="middle" font-size="18" fill="#000">Ergebnistabelle</text></svg>`});
 }
+// Spätere Aufträge nennen die Spalten nicht mehr (Rückmeldung der Lehrkraft, 15.12.26).
+const SPALTEN_SELBST = 'Lass dir dafür name anzeigen und die Spalten, an denen man sieht, dass das Ergebnis stimmt.';
 const AUFBAU = '<span class="kw">SELECT</span> name, stern\n<span class="kw">FROM</span> Planet\n<span class="kw">WHERE</span> stern = "TRAPPIST-1";';
 
 const K3 = [
@@ -1651,7 +1662,7 @@ const K3 = [
   konsole({etikett:'Erste Abfrage',
     frage:'Führe die Abfrage aus. Ändere sie dann so, dass sie die Tabelle Sonde zeigt.',
     tipps:['Welches Wort in der Abfrage nennt die Tabelle?', 'Die Tabelle steht hinter FROM.'],
-    hinweis:'▶ Ausführen zeigt die Ergebnistabelle. Ist sie richtig, sende sie an die Kommandantin.',
+    hinweis:'Der Button „▶ Ausführen“ zeigt die Ergebnistabelle. Ist sie richtig, sende sie an die Kommandantin.',
     vorgabe:'SELECT * FROM Planet;', muster:'SELECT * FROM Sonde',
     gut:'Richtig: FROM nennt die Tabelle. Die übrigen drei Sonden der Station hat der Bordcomputer inzwischen selbst gespeichert.'}),
 
@@ -1683,24 +1694,24 @@ const K3 = [
     frage:'Welche Planeten sind kleiner als die Erde?', auftrag:'Lass dir dafür name und radius anzeigen.',
     tipps:['Bau die Abfrage wie die Beispiele: SELECT … FROM … WHERE …', 'Die Größe eines Planeten steht in der Spalte radius.', '„kleiner als“ schreibt man mit <.'],
     hinweis:'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.',
-    vorgabe:'SELECT ', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
+    vorgabe:'', muster:'SELECT name, radius FROM Planet WHERE radius < 1'}),
 
   konsole({etikett:'Auftrag 2',
     frage:'Welche Planeten wurden nicht mit der Transitmethode entdeckt?', auftrag:'Lass dir dafür name und methode anzeigen.',
-    tipps:['Sieh dir die Spalte methode an: SELECT * FROM Planet ausführen und in der Tabelle nach rechts scrollen.', 'Transit ist Text und steht deshalb in Anführungszeichen.', '„nicht gleich“ schreibt man <>.'],
-    vorgabe:'SELECT ', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
+    tipps:['Sieh dir die Spalte methode an: SELECT * FROM Planet ausführen und in der Tabelle nach rechts scrollen.', 'Transit ist ein Text und steht deshalb in Anführungszeichen.', '„nicht gleich“ schreibt man <>.'],
+    vorgabe:'', muster:'SELECT name, methode FROM Planet WHERE methode <> \'Transit\''}),
 
   konsole({etikett:'Auftrag 3',
     frage:'Welche Planeten sind weniger als 50 Lichtjahre entfernt?', auftrag:'Lass dir dafür alle Spalten anzeigen.',
     tipps:['Ein Zeichen steht für alle Spalten.', 'Die Entfernung in Lichtjahren steht in der Spalte entfernung.'],
-    vorgabe:'SELECT ', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
+    vorgabe:'', muster:'SELECT * FROM Planet WHERE entfernung < 50'}),
 
   konsole({etikett:'Mission',
     oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
       'Für Leben braucht es flüssiges Wasser. Wird es auf einem Planeten 100 °C heiß, ist das Wasser verdampft.')),
-    frage:'Auf welchen Planeten ist es kälter als 100 °C?', auftrag:'Lass dir dafür name und temperatur anzeigen.',
-    tipps:['Die Temperatur in °C steht in der Spalte temperatur.', '„unter 100“ heißt: kleiner als 100.'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
+    frage:'Auf welchen Planeten ist es kälter als 100 °C?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
+    tipps:['Die Temperatur in °C steht in der Spalte temperatur.', '„unter 100“ heißt: kleiner als 100.', 'Zur Kontrolle gehört die Spalte, die in der Bedingung steht.'],
+    vorgabe:'', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < 100',
     gut: res => res.values.length + ' Planeten, aber viele davon sind eiskalt. Für „über 0 °C und unter 100 °C“ brauchst du zwei Bedingungen auf einmal: Kapitel 4.'}),
 
   logbuchEintragen('Kapitel 3: Abschnitt 1 bis 4', [
@@ -1814,7 +1825,7 @@ const K4 = [
 
   konsole({etikett:'Reihenfolge',
     frage:'Gesucht sind die Planeten der Sterne TRAPPIST-1 und TOI-700, die kleiner sind als die Erde. Führe die Abfrage aus: In der Ergebnistabelle stehen zu große Planeten. Repariere sie.',
-    tipps:['radius ist in Erdradien angegeben: Die Erde hat den Radius 1.', 'AND wird vor OR ausgewertet, wie Punkt vor Strich. Die Abfrage fragt also: TRAPPIST-1, oder TOI-700 und klein?', 'Setz Klammern um das, was zuerst zusammengehören soll.'],
+    tipps:['AND wird vor OR ausgewertet, wie Punkt vor Strich. Die Abfrage fragt also: TRAPPIST-1, oder TOI-700 und klein?', 'Setz Klammern um das, was zuerst zusammengehören soll.'],
     vorgabe:'SELECT name, stern, radius FROM Planet WHERE stern = "TRAPPIST-1" OR stern = "TOI-700" AND radius < 1;',
     muster:'SELECT name, stern, radius FROM Planet WHERE (stern = \'TRAPPIST-1\' OR stern = \'TOI-700\') AND radius < 1',
     gut:'Repariert: drei Planeten, alle kleiner als die Erde.'}),
@@ -1827,18 +1838,18 @@ const K4 = [
   konsole({etikett:'Auftrag 1',
     frage:'Welche Planeten sind weniger als 100 Lichtjahre entfernt und kleiner als die Erde?', auftrag:'Lass dir dafür name, entfernung und radius anzeigen.',
     tipps:['Zwei Bedingungen, die beide gelten müssen.', 'radius ist in Erdradien angegeben: Die Erde hat den Radius 1.'],
-    vorgabe:'SELECT ', muster:'SELECT name, entfernung, radius FROM Planet WHERE entfernung < 100 AND radius < 1'}),
+    vorgabe:'', muster:'SELECT name, entfernung, radius FROM Planet WHERE entfernung < 100 AND radius < 1'}),
 
   konsole({etikett:'Auftrag 2',
-    frage:'Auf welchen Planeten ist es extrem: kälter als −100 °C oder heißer als 500 °C?', auftrag:'Lass dir dafür name und temperatur anzeigen.',
+    frage:'Auf welchen Planeten ist es extrem: kälter als −100 °C oder heißer als 500 °C?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
     tipps:['Kein Planet ist beides zugleich. Welche Verknüpfung passt?', 'Eine negative Zahl schreibst du mit Minus: -100.'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < -100 OR temperatur > 500',
+    vorgabe:'', muster:'SELECT name, temperatur FROM Planet WHERE temperatur < -100 OR temperatur > 500',
     gut: res => 'Richtig: ' + res.values.length + ' Planeten, auf denen niemand landen will.'}),
 
   konsole({etikett:'Auftrag 3',
-    frage:'Welche Planeten wurden mit der Transitmethode entdeckt, kreisen aber nicht um den Stern TRAPPIST-1?', auftrag:'Lass dir dafür name, stern und methode anzeigen.',
+    frage:'Welche Planeten wurden mit der Transitmethode entdeckt, kreisen aber nicht um den Stern TRAPPIST-1?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
     tipps:['Zwei Bedingungen, die beide gelten müssen: „aber“ heißt hier „und“.', '„nicht um TRAPPIST-1“: NOT stern = "TRAPPIST-1" oder stern <> "TRAPPIST-1".'],
-    vorgabe:'SELECT ', muster:'SELECT name, stern, methode FROM Planet WHERE methode = \'Transit\' AND NOT stern = \'TRAPPIST-1\''}),
+    vorgabe:'', muster:'SELECT name, stern, methode FROM Planet WHERE methode = \'Transit\' AND NOT stern = \'TRAPPIST-1\''}),
 
   funk('KOMMANDANTIN OKAFOR', [
     'Jetzt die eigentliche Suche. Eine Warnung vorab: Die Temperaturen im Katalog sind ohne Lufthülle berechnet. So gerechnet hätte die Erde nur <b>−18 °C</b>.',
@@ -1848,7 +1859,7 @@ const K4 = [
   konsole({etikett:'Mission',
     frage:'Welche Planeten sind wärmer als −50 °C, kälter als 50 °C und haben einen Radius unter 2 Erdradien?', auftrag:'Lass dir dafür name, temperatur, radius und entfernung anzeigen.',
     tipps:['Drei Bedingungen, die alle gelten müssen: zweimal AND.', 'Die Temperatur braucht zwei Bedingungen: temperatur > -50 AND temperatur < 50'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2',
+    vorgabe:'', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2',
     gut: res => res.values.length + ' Kandidaten. Doch manche sind Tausende Lichtjahre entfernt.'}),
 
   konsole({etikett:'Mission',
@@ -1856,7 +1867,7 @@ const K4 = [
       'Weiter als 100 Lichtjahre schafft keine unserer Sonden.')),
     frage:'Welche dieser Kandidaten sind weniger als 100 Lichtjahre entfernt?', auftrag:'Lass dir dafür wieder name, temperatur, radius und entfernung anzeigen.',
     tipps:['Mit „‹ Zurück“ siehst du deine Abfrage von eben. Kopier sie, komm mit „Weiter ›“ hierher zurück und häng eine vierte Bedingung an.'],
-    vorgabe:'SELECT ', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2 AND entfernung < 100',
+    vorgabe:'', muster:'SELECT name, temperatur, radius, entfernung FROM Planet WHERE temperatur > -50 AND temperatur < 50 AND radius < 2 AND entfernung < 100',
     gut:'Vier Kandidaten bleiben übrig.'}),
 
   // Der beste Kandidat
@@ -1884,9 +1895,9 @@ const K4 = [
   konsole({etikett:'Sonden',
     oben: () => el('div', {class:'funk', style:'margin-bottom:10px'}, KOMMANDANTIN(), el('div', {class:'text'}, el('div', {class:'wer'}, 'KOMMANDANTIN OKAFOR'),
       'Unser Kandidat kreist um TRAPPIST-1. Vielleicht ist schon eine Sonde dorthin unterwegs?')),
-    frage:'Welche Sonden fliegen nach TRAPPIST-1 und sind noch aktiv?', auftrag:'Lass dir dafür name und ziel anzeigen.',
+    frage:'Welche Sonden fliegen nach TRAPPIST-1 und sind noch aktiv?', auftrag:SPALTEN_SELBST, spaltenFrei:true,
     tipps:['Die Sonden stehen in der Tabelle Sonde.', 'Gefragt sind nur Sonden, die noch aktiv sind. aktiv ist ein Boolean: aktiv = TRUE.'],
-    vorgabe:'SELECT ', muster:'SELECT name, ziel FROM Sonde WHERE ziel = \'TRAPPIST-1\' AND aktiv = TRUE',
+    vorgabe:'', muster:'SELECT name, ziel, aktiv FROM Sonde WHERE ziel = \'TRAPPIST-1\' AND aktiv = TRUE',
     gut:'Kepler und Herschel sind schon unterwegs. Die Station richtet ihre Antennen auf TRAPPIST-1. Kepler soll landen.'}),
 
   logbuchEintragen('Kapitel 4: Abschnitt 1 bis 4', [
@@ -1914,13 +1925,13 @@ const K4 = [
     ['Welchen Planeten hast du als besten Kandidaten gewählt?', ['TRAPPIST-1 d', 'TRAPPIST-1d', 'TRAPPIST 1 d', 'TRAPPIST-1 e', 'TRAPPIST-1e', 'TRAPPIST 1 e']],
   ]),
 
-  zuordnen({etikett:'Systemcheck', frage:'TRAPPIST-1 e hat stern = "TRAPPIST-1", temperatur = −48 und radius = 0.91. Ist die Bedingung für ihn wahr oder falsch?',
-    optionen:['wahr', 'falsch'],
-    paare:[['<code>radius &lt; 1 AND temperatur &gt; 0</code>', 'falsch', 'Bei AND müssen beide Bedingungen wahr sein. temperatur > 0 ist falsch.'],
-      ['<code>radius &lt; 1 OR temperatur &gt; 0</code>', 'wahr', 'Bei OR genügt eine wahre Bedingung: radius < 1 ist wahr.'],
-      ['<code>NOT radius &lt; 1</code>', 'falsch', 'radius < 1 ist wahr, NOT macht daraus falsch.'],
-      ['<code>stern = "TRAPPIST-1" OR stern = "TOI-700" AND radius &gt; 1</code>', 'wahr', 'AND zuerst: stern = "TOI-700" AND radius > 1 ist falsch, aber stern = "TRAPPIST-1" ist wahr. Bei OR genügt das.'],
-      ['<code>(stern = "TRAPPIST-1" OR stern = "TOI-700") AND radius &gt; 1</code>', 'falsch', 'Die Klammer ist wahr, aber radius > 1 ist falsch.']],
+  zuordnen({etikett:'Systemcheck', frage:'TRAPPIST-1 e hat stern = "TRAPPIST-1", temperatur = −48 und radius = 0.91. Ist die Bedingung für ihn TRUE oder FALSE?',
+    optionen:['TRUE', 'FALSE'],
+    paare:[['<code>radius &lt; 1 AND temperatur &gt; 0</code>', 'FALSE', 'Bei AND müssen beide Bedingungen wahr sein. temperatur > 0 ist falsch.'],
+      ['<code>radius &lt; 1 OR temperatur &gt; 0</code>', 'TRUE', 'Bei OR genügt eine wahre Bedingung: radius < 1 ist wahr.'],
+      ['<code>NOT radius &lt; 1</code>', 'FALSE', 'radius < 1 ist wahr, NOT macht daraus falsch.'],
+      ['<code>stern = "TRAPPIST-1" OR stern = "TOI-700" AND radius &gt; 1</code>', 'TRUE', 'AND zuerst: stern = "TOI-700" AND radius > 1 ist falsch, aber stern = "TRAPPIST-1" ist wahr. Bei OR genügt das.'],
+      ['<code>(stern = "TRAPPIST-1" OR stern = "TOI-700") AND radius &gt; 1</code>', 'FALSE', 'Die Klammer ist wahr, aber radius > 1 ist falsch.']],
     gut:'Systemcheck bestanden.'}),
 ];
 
