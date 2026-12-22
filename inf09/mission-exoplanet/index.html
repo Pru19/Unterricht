@@ -2295,10 +2295,15 @@ const CODES = {ORBIT:2, NEBEL:3, KOMET:4, TERRA:5};
 
 const buehne = document.getElementById('buehne');
 let zurueckAktion = null, vorAktion = null;
+// Mit „Weiter ›“ ganz durchblättern lässt sich ein Kapitel, das beendet ist oder
+// hinter dem schon ein späteres offen ist (per Code freigeschaltet): Wer dort
+// einsteigt, soll die Seiten davor ansehen können (Lehrkraft, 22.12.26).
+function blaetterbar(k){ return !!stand.fertig[k.nr] || KAPITEL.some(x => x.nr > k.nr && stand.frei[x.nr]); }
+function bisWohin(k){ return blaetterbar(k) ? k.schritte.length - 1 : ((stand.weitest || {})[k.nr] || 0); }
 function kopf(k, i){
   const z = document.getElementById('zurueck');
   z.style.display = k && i > 0 && i < k.schritte.length ? '' : 'none';
-  document.getElementById('vor').style.display = k && i < k.schritte.length && i < ((stand.weitest || {})[k.nr] || 0) ? '' : 'none';
+  document.getElementById('vor').style.display = k && i < k.schritte.length && i < bisWohin(k) ? '' : 'none';
   document.getElementById('kaptitel').textContent = k ? 'Kapitel ' + k.nr + ' · ' + k.titel : 'Station ASTRA · 2187';
   const f = document.getElementById('fortschritt'); f.replaceChildren();
   if (k) k.schritte.forEach((_, j) => f.append(el('i', {class: j < i ? 'an' : j === i ? 'jetzt' : ''})));
@@ -2333,7 +2338,7 @@ function start(){
       const offen = k.schritte && stand.frei[k.nr];
       const fertig = stand.fertig[k.nr];
       return el('div', {class:'kapkarte' + (offen ? '' : ' zu'), onclick: () => { if (offen) kapitel(k); }},
-        el('div', {class:'marke'}, fertig ? '✅' : offen ? '' : '🔒'),
+        el('div', {class:'marke'}, fertig ? '✅' : !offen ? '🔒' : blaetterbar(k) ? '📖' : ''),
         el('div', {class:'orb', style:'background:' + ORBS[i]}),
         el('div', {class:'nr'}, 'KAPITEL ' + k.nr), el('div', {class:'tt'}, k.titel), el('div', {class:'ut'}, k.schritte ? k.ut : 'folgt'));
     })),
@@ -2354,7 +2359,7 @@ function kapitel(k){
     buehne.replaceChildren(missionsleiste(k));
     aktuell = {k, i};
     zurueckAktion = () => { if (i > 0){ i--; stand.schritt[k.nr] = i; speichern(); zeige(); } };
-    vorAktion = () => { if (i < (stand.weitest[k.nr] || 0)){ i++; stand.schritt[k.nr] = i; speichern(); zeige(); } };
+    vorAktion = () => { if (i < bisWohin(k)){ i++; stand.schritt[k.nr] = i; speichern(); zeige(); } };
     schrittKey = k.nr + '-' + i;
     k.schritte[i](buehne, () => { i++; stand.schritt[k.nr] = i; speichern(); zeige(); }, zurueckAktion);
   }
@@ -2389,7 +2394,7 @@ function nachschlagen(){
     if (!k.schritte || !stand.frei[k.nr]) continue;
     const fertig = stand.fertig[k.nr], bis = aktuell && aktuell.k === k ? aktuell.i : (stand.schritt[k.nr] || 0) - 1;
     let abschnitte = [];
-    if (fertig){ const lb = k.schritte.find(f => f.logbuch); if (lb) abschnitte = lb.logbuch; }
+    if (fertig || blaetterbar(k)){ const lb = k.schritte.find(f => f.logbuch); if (lb) abschnitte = lb.logbuch; }
     else k.schritte.slice(0, bis + 1).forEach(f => { if (f.nachschlagen) abschnitte = abschnitte.concat(f.nachschlagen); });
     if (!abschnitte.length) continue;
     teile.push(el('div', {class:'panel'}, el('div', {class:'etikett'}, 'Kapitel ' + k.nr), el('h2', {}, k.titel),
