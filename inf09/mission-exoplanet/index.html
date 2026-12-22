@@ -56,6 +56,7 @@ input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:1px}
 code,.code{font-family:var(--mono);font-size:.92em}
 .rueck{min-height:1.5em;margin-top:12px;font-weight:600}
 .rueck.gut{color:var(--gruen)} .rueck.schlecht{color:var(--rot)}
+.rueck.schlecht.alt{opacity:.45}
 .wackeln{animation:wackeln .4s}
 @keyframes wackeln{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 
@@ -1408,15 +1409,75 @@ function aehnlich(w, liste){
 }
 function aehnlicheSpalte(w){ return aehnlich(w.replace(/^.*\./, ''), SPALTEN); }
 
+// Text in Anführungszeichen ausblenden, damit er nicht als Befehl gilt
+function ohneText(sql){ return sql.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '"…"'); }
+// Name der Tabelle hinter FROM, in der Schreibweise des Schemas; sonst wie eingegeben
+function tabelleIn(sql){
+  const w = (sql.match(/\bFROM\s+["']?([\wÄÖÜäöüß]+)/i) || [])[1];
+  return w && (Object.keys(SCHEMA).find(n => n.toLowerCase() === w.toLowerCase()) || w);
+}
+// Vor dem Ausführen: Die Konsole nimmt genau eine Abfrage, und nur SELECT.
+// SQLite läse hinter einem Semikolon eine zweite Anweisung und meldete dann
+// einen Fehler, der zur ersten nicht passt (Rückmeldung aus der 9e, 22.12.26:
+// „Eine Spalte entdeckt gibt es nicht. Ihre Spalten sind: … entdeckt …“).
+function vorabFehler(sql){
+  const t = ohneText(sql).trim().replace(/[;\s]+$/, '');
+  if (!t || /["']/.test(t.replace(/"…"/g, ''))) return null;      // leer oder Anführungszeichen offen: siehe sqlFehler
+  const i = t.indexOf(';');
+  if (i >= 0){
+    const vorn = t.slice(0, i).trim(), rest = t.slice(i + 1).replace(/^[;\s]+/, '');
+    const wort = (rest.match(/^[A-Za-z]+/) || [''])[0].toUpperCase();
+    if (/^SELECT\b/i.test(vorn) || !vorn){
+      if (!vorn) return 'Vor deiner Abfrage steht ein Semikolon zu viel.';
+      if (['FROM', 'WHERE', 'AND', 'OR', 'NOT', 'ORDER', 'LIKE'].includes(wort))
+        return 'Das Semikolon steht zu früh: ' + wort + ' gehört noch zur Abfrage. Ein Semikolon steht nur ganz am Ende.';
+      if (wort === 'SELECT')
+        return !/\bFROM\b/i.test(vorn) || !/\bFROM\b/i.test(rest)
+          ? 'Hinter dem Semikolon beginnt eine zweite Abfrage. Du brauchst nur eine: SELECT steht einmal am Anfang, dahinter alle gesuchten Spalten, mit Komma getrennt.'
+          : 'Hier stehen zwei Abfragen. Es geht immer nur eine: Lösche die andere.';
+      if (!/\bFROM\b/i.test(vorn)) return 'Zwischen den Spalten steht ein Komma, kein Semikolon. Ein Semikolon beendet die Abfrage.';
+      return 'Das Semikolon beendet die Abfrage. Was dahinter steht, gehört nicht mehr dazu. Spalten stehen hinter SELECT, eine Bedingung steht hinter WHERE.';
+    }
+  }
+  if (/^(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|REPLACE|PRAGMA|ATTACH|VACUUM)\b/i.test(t)) return 'Hier wird der Katalog nur abgefragt, nicht verändert. Eine Abfrage beginnt mit SELECT.';
+  return null;
+}
+// Fehler in der Liste hinter SELECT, die SQLite gar nicht oder an falscher Stelle meldet
+function spaltenFehler(sql){
+  const t = ohneText(sql), sel = (sql.match(/^\s*SELECT\s+(?:DISTINCT\s+)?([^]*?)\bFROM\b/i) || [])[1] || '';
+  const istSpalte = w => SPALTEN.includes(w.toLowerCase());
+  let x;
+  if ((x = [...sel.matchAll(/["']([^"']*)["']/g)].find(y => istSpalte(y[1]) && !/\bAS\s*$/i.test(sel.slice(0, y.index)))))
+    return 'Spaltennamen stehen ohne Anführungszeichen: ' + x[1] + ', nicht "' + x[1] + '". Nur Text wie "TRAPPIST-1" braucht sie.';
+  if ((x = sel.match(/\b(AND|UND|OR|ODER)\b/i))) return 'Zwischen den Spalten hinter SELECT steht ein Komma, nicht ' + x[1] + '.';
+  if ((x = sel.match(/([a-z]+)\s*\.\s*([a-z]+)/i)) && istSpalte(x[1]) && istSpalte(x[2])) return 'Zwischen ' + x[1] + ' und ' + x[2] + ' steht ein Punkt. Spalten trennst du mit einem Komma.';
+  if ((x = sel.match(/^\s*(ALL|ALLE|ALLES)\s*$/i))) return 'Für alle Spalten steht in SQL ein Zeichen: SELECT *.';
+  if (/^\s*\([^()]*,[^()]*\)\s*$/.test(sel)) return 'Die Spalten hinter SELECT stehen ohne Klammern, nur mit Komma getrennt.';
+  for (const teil of sel.replace(/\([^)]*\)/g, ' ').split(',')){
+    const w = teil.trim().split(/\s+/);
+    for (let i = 0; i + 1 < w.length; i++) if (istSpalte(w[i]) && istSpalte(w[i + 1]))
+      return 'Zwischen ' + w[i] + ' und ' + w[i + 1] + ' fehlt ein Komma.';
+  }
+  const bed = (sql.match(/\bWHERE\b([^]*)$/i) || [])[1] || '';
+  if ((x = [...bed.matchAll(/["']([^"']*)["']\s*(?:=|<|>|LIKE\b)/gi)].find(y => istSpalte(y[1]))))
+    return 'Der Spaltenname ' + x[1] + ' steht ohne Anführungszeichen. Nur der Text, mit dem du vergleichst, braucht sie.';
+  const bt = (t.match(/\bWHERE\b([^]*?)(?:\bORDER\b[^]*)?$/i) || [])[1];
+  if (bt && bt.trim() && !/[=<>]|\b(LIKE|IN|BETWEEN|IS)\b/i.test(bt) && !/^\s*(NOT\s+)?aktiv\s*;?\s*$/i.test(bt)){
+    if ((x = bt.match(/([a-z]+)\s*:?\s*(-?\d[\d.]*|"…")/i)) && istSpalte(x[1])) return 'Hinter ' + x[1] + ' fehlt ein Vergleichszeichen: =, <> , <, >, <= oder >=.'.replace('<> ,', '<>,');
+    return 'Zu einer Bedingung hinter WHERE gehören drei Teile: Spalte, Vergleichszeichen, Wert. Zum Beispiel radius < 1.';
+  }
+  return null;
+}
+
 // Rückmeldung zu einer Abfrage, die nicht ausgeführt werden konnte. Erst wird
 // der Aufbau der Abfrage geprüft, weil SQLite einen fehlenden Teil oft an
 // einer ganz anderen Stelle bemerkt (ohne FROM: „no such column“), dann die
 // Meldung von SQLite selbst.
 function sqlFehler(e, sql){
+  if (e.klartext) return e.klartext;
   const m = e.message || String(e);
-  const roh = sql.trim().replace(/;\s*$/, '');
-  // Text in Anführungszeichen ausblenden, damit er nicht als Befehl gilt
-  const t = roh.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '"…"');
+  const roh = sql.trim().replace(/[;\s]+$/, '');
+  const t = ohneText(roh);
   const gross = t.toUpperCase();
   const woerter = t.match(/[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*/g) || [];
   const hat = w => new RegExp('\\b' + w + '\\b', 'i').test(t);
@@ -1424,8 +1485,13 @@ function sqlFehler(e, sql){
   let x;
 
   if (!roh) return 'Schreib zuerst eine Abfrage.';
-  if (/^"[^"]*$|^'[^']*$/.test(roh.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '').replace(/[^"']/g, '')) || /unrecognized token: "?['"]/.test(m))
+  if (/[„“”‚‘’»«]/.test(t)) return 'Der Bordcomputer kennt nur gerade Anführungszeichen: "TRAPPIST-1". Tippe sie mit Umschalt und 2.';
+  if (/["']/.test(t.replace(/"…"/g, '')))
     return 'Ein Anführungszeichen ist nicht geschlossen. Text steht immer zwischen zwei Anführungszeichen: "TRAPPIST-1".';
+
+  // Liste der Spalten: vor den deutschen Wörtern, sonst heißt „name und radius“ dort AND
+  const sf = spaltenFehler(roh);
+  if (sf && /^SELECT\b/.test(gross)) return sf;
 
   // deutsche Wörter und vertippte Befehle
   const deutsch = {UND:'AND', ODER:'OR', NICHT:'NOT', WO:'WHERE', AUS:'FROM', WAEHLE:'SELECT', 'WÄHLE':'SELECT', SORTIERE:'ORDER BY', ALS:'AS'};
@@ -1446,6 +1512,10 @@ function sqlFehler(e, sql){
     return 'Hinter SELECT fehlen die Spalten, die du sehen willst, zum Beispiel name oder * für alle.';
   if (!hat('FROM')) return 'Es fehlt FROM: Sag dem Bordcomputer, aus welcher Tabelle die Daten kommen, zum Beispiel FROM Planet.';
   if (hat('WHERE') && pos('WHERE') < pos('FROM')) return 'Die Reihenfolge stimmt nicht: Erst kommt FROM mit der Tabelle, dann WHERE mit der Bedingung.';
+  const innen = /\(\s*SELECT\b/.test(gross);              // Unterabfrage: darf SELECT und FROM noch einmal haben
+  for (const w of ['SELECT', 'FROM', 'WHERE'])
+    if (!innen && (gross.match(new RegExp('\\b' + w + '\\b', 'g')) || []).length > 1)
+      return w + ' steht in einer Abfrage nur einmal.' + (w === 'SELECT' ? ' Mehrere Spalten trennst du mit Komma.' : w === 'WHERE' ? ' Mehrere Bedingungen verbindest du mit AND oder OR.' : '');
   if (hat('ORDER') && hat('WHERE') && pos('ORDER') < pos('WHERE')) return 'ORDER BY steht ganz am Ende, hinter der Bedingung mit WHERE.';
   if (hat('ORDER') && !/\bORDER\s+BY\b/.test(gross)) return 'Sortieren heißt in SQL ORDER BY, mit BY.';
   if (/\bFROM\s*$/.test(gross)) return 'Hinter FROM fehlt die Tabelle: Planet oder Sonde.';
@@ -1453,6 +1523,8 @@ function sqlFehler(e, sql){
   if (/\b(AND|OR|NOT)\s*$/.test(gross)) return 'Hinter ' + gross.match(/\b(AND|OR|NOT)\s*$/)[1] + ' fehlt noch eine Bedingung.';
   if (/\bBY\s*$/.test(gross)) return 'Hinter ORDER BY fehlt die Spalte, nach der sortiert wird.';
   if (/\bDISTINCT\b/.test(gross) && !/^SELECT\s+DISTINCT\b/.test(gross)) return 'DISTINCT steht direkt hinter SELECT: SELECT DISTINCT stern FROM Planet.';
+  if (/\bFROM\s+\w+\s*,/.test(gross)) return 'Hinter FROM steht hier nur eine Tabelle: Planet oder Sonde.';
+  if (!hat('WHERE') && /\bFROM\s+\w+\s+[^]*(=|<|>|\bLIKE\b)/.test(gross)) return 'Vor der Bedingung fehlt WHERE.';
   if (/,\s*FROM\b/.test(gross)) return 'Vor FROM steht ein Komma zu viel. Kommas stehen nur zwischen den Spalten.';
   if (/\bSELECT\s*,/.test(gross)) return 'Hinter SELECT steht ein Komma zu viel.';
   if (/\d,\d/.test(t)) return 'Kommazahlen schreibt SQL mit Punkt: 0.9 statt 0,9.';
@@ -1464,21 +1536,27 @@ function sqlFehler(e, sql){
   if (auf > zu) return 'Eine Klammer ist geöffnet, aber nicht geschlossen.';
   if (zu > auf) return 'Eine Klammer ist geschlossen, die nie geöffnet wurde.';
   if ((x = gross.match(/\b(AND|OR)\s*(<>|<=|>=|=|<|>)/))) return 'Hinter ' + x[1] + ' braucht die Bedingung wieder ihre Spalte: radius > 0.8 AND radius < 1.25.';
+  if (/(\d|"…"|\bTRUE|\bFALSE)\s+[A-Z]+\s*(<>|<=|>=|=|<|>)/.test(gross.replace(/\b(AND|OR|NOT)\b/g, '&')))
+    return 'Hinter WHERE stehen zwei Bedingungen ohne Verbindung. Brauchst du beide? Wenn ja, verbinde sie mit AND oder OR.';
   if (/=<|=>/.test(t)) return 'Kleiner gleich schreibt SQL als <=, größer gleich als >=.';
   if (/≤|≥/.test(t)) return 'Kleiner gleich schreibt SQL als <=, größer gleich als >=.';
   if (/≠|!==/.test(t)) return 'Ungleich schreibt SQL als <>.';
 
   // Tabelle und Spalten
-  const tab = (roh.match(/\bFROM\s+([\wÄÖÜäöüß]+)/i) || [])[1];
+  const tab = tabelleIn(roh);
   if ((x = m.match(/no such table: (.+)/))){
+    if (SPALTEN.includes(x[1].toLowerCase())) return x[1] + ' ist eine Spalte. Hinter FROM steht die Tabelle: Planet oder Sonde.';
     const k = aehnlich(x[1], Object.keys(SCHEMA));
     return 'Eine Tabelle ' + x[1] + ' gibt es nicht. ' + (k ? 'Meinst du ' + k + '?' : 'Es gibt Planet und Sonde.');
   }
   if ((x = m.match(/no such column: (wahr|falsch)$/i))) return 'Wahrheitswerte schreibt SQL als TRUE und FALSE.';
   if ((x = m.match(/no such column: (.+)/))){
     const w = x[1].replace(/^.*\./, ''), lw = w.toLowerCase();
+    if (Object.keys(SCHEMA).some(n => n.toLowerCase() === lw)) return w + ' ist eine Tabelle, keine Spalte. Die Tabelle steht hinter FROM.';
+    // Die Spalte gibt es doch: Dann liegt der Fehler woanders, also nichts Falsches behaupten
+    if (SCHEMA[tab] && SCHEMA[tab].includes(lw)) return 'Bei ' + w + ' kommt der Bordcomputer nicht weiter. Prüfe dort Kommas, Punkte und Leerzeichen.';
     const andere = Object.keys(SCHEMA).find(n => n !== tab && SCHEMA[n].includes(lw));
-    if (tab && SCHEMA[tab] && andere) return 'Die Spalte ' + w + ' gibt es nur in der Tabelle ' + andere + '. Dafür brauchst du FROM ' + andere + '.';
+    if (tab && SCHEMA[tab] && andere) return 'Die Spalte ' + w + ' gehört zur Tabelle ' + andere + ', du fragst aber ' + tab + ' ab. Prüfe Spalte und Tabelle.';
     const k = aehnlich(w, tab && SCHEMA[tab] ? SCHEMA[tab] : SPALTEN);
     if (k) return 'Eine Spalte ' + w + ' gibt es nicht. Meinst du ' + k + '?';
     // ganzes Wort aus der Eingabe, auch mit Bindestrich: TRAPPIST-1
@@ -1488,21 +1566,25 @@ function sqlFehler(e, sql){
     return 'Eine Spalte ' + w + ' gibt es in der Tabelle ' + (tab || 'Planet') + ' nicht. Ihre Spalten sind: ' + (SCHEMA[tab] || SPALTEN).join(', ') + '.';
   }
   if (/misuse of aggregate/.test(m)) return 'COUNT, MIN, MAX und AVG stehen hinter SELECT, nicht in der Bedingung hinter WHERE.';
+  if ((x = m.match(/no such function: (.+)/))){
+    const f = {ANZAHL:'COUNT', SUMME:'SUM', MITTELWERT:'AVG', DURCHSCHNITT:'AVG', MITTEL:'AVG'}[x[1].toUpperCase()];
+    return 'Eine Funktion ' + x[1] + ' kennt der Bordcomputer nicht.' + (f ? ' In SQL heißt sie ' + f + '.' : '');
+  }
   if (/incomplete input/.test(m)) return 'Die Abfrage ist unvollständig.';
   if ((x = m.match(/near "([^"]*)": syntax error/)))
     return 'An der Stelle „' + x[1] + '“ kommt der Bordcomputer nicht weiter. Prüfe dort Schreibweise, Kommas und Reihenfolge: SELECT, FROM, WHERE, ORDER BY.';
-  return 'SYSTEMMELDUNG: ' + m;
+  return 'Der Bordcomputer versteht die Abfrage nicht. Vergleiche sie mit dem Aufbau SELECT Spalten FROM Tabelle WHERE Bedingung.';
 }
 // Abfragen, die laufen, aber nicht tun, was gemeint ist: Hinweis, wenn das
 // Ergebnis nicht stimmt
 function stilFehler(sql){
-  const t = sql.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '"…"');
-  const sel = (t.match(/^\s*SELECT\s+(?:DISTINCT\s+)?([^]*?)\bFROM\b/i) || [])[1] || '';
-  const teile = sel.replace(/\([^)]*\)/g, '').split(',').map(x => x.trim().split(/\s+/));
-  for (const w of teile)
-    if (w.length === 2 && SPALTEN.includes(w[0].toLowerCase()) && SPALTEN.includes(w[1].toLowerCase()))
-      return 'Zwischen ' + w[0] + ' und ' + w[1] + ' fehlt ein Komma. Ohne Komma hält der Bordcomputer ' + w[1] + ' für einen neuen Namen der Spalte ' + w[0] + '.';
+  const t = ohneText(sql), sf = spaltenFehler(sql);
+  if (sf) return sf;
   if (/\b(OR|AND)\s+"…"/i.test(t)) return 'Hinter ' + t.match(/\b(OR|AND)\s+"…"/i)[1].toUpperCase() + ' braucht jede Bedingung ihre Spalte: stern = "A" OR stern = "B".';
+  let x;
+  if ((x = sql.match(/["'](TRUE|FALSE)["']/i))) return x[1].toUpperCase() + ' ist kein Text und steht ohne Anführungszeichen.';
+  if ((x = sql.match(/\b(entfernung|radius|temperatur|umlaufzeit|entdeckt|startjahr|nr)\s*(?:<>|<=|>=|=|<|>)\s*["']\s*([^"']*[^"'\d.\s-][^"']*)["']/i)))
+    return 'In der Spalte ' + x[1] + ' stehen Zahlen, du vergleichst aber mit dem Text "' + x[2] + '".';
   if (/(=|<>)\s*"[^"]*%/.test(sql)) return 'Das Zeichen % wirkt nur mit LIKE: name LIKE "Kepler%".';
   if (/\bLIKE\s*"[^"%]*"/i.test(sql)) return 'Ohne % sucht LIKE genau diesen Text. % steht für beliebig viele Zeichen: "Kepler%".';
   return null;
@@ -1511,6 +1593,8 @@ function stilFehler(sql){
 // zurück: dann die Spaltennamen über prepare holen, damit die Ergebnistabelle
 // leer, aber mit Kopf dasteht und die Prüfung „0 Datensätze“ meldet.
 function abfrage(d, sql){
+  const v = vorabFehler(sql);
+  if (v) throw {klartext: v};
   const roh = ausfuehrbar(sql), res = d.exec(roh);
   if (res.length) return res[res.length - 1];
   let columns = [];
@@ -1546,26 +1630,36 @@ function ergebnistabelle(res){
 // o.nurWerte: nur die Werte zählen, nicht die Spaltennamen (Aggregatfunktionen ohne AS).
 // o.sortiert: Name der Spalte, deren Reihenfolge stimmen muss (ORDER BY).
 // o.spaltenFrei: weitere Spalten erlaubt; die Spalten der Musterabfrage müssen dabei sein.
-function wieMuster(res, d, muster, o={}){
+function wieMuster(res, d, muster, o={}, sql=''){
   const soll = d.exec(muster)[0];
+  // Woran es liegt, bevor von Spalten und Datensätzen die Rede ist
+  const einfach = t => t.replace(/[\s;]+/g, ' ').trim().toLowerCase();
+  if (o.vorgabe && einfach(sql) === einfach(o.vorgabe)) return 'Das ist noch die ursprüngliche Abfrage. Ändere sie so, dass sie zur Frage oben passt.';
+  const tab = tabelleIn(sql), tabSoll = tabelleIn(muster), where = /\bWHERE\b/i;
+  if (tab && tab !== tabSoll) return 'Du fragst die Tabelle ' + tab + ' ab. Prüfe, in welcher Tabelle die Antwort steht.';
+  const bedingung = !where.test(ohneText(sql)) && where.test(muster) ? 'Es fehlt noch die Bedingung mit WHERE.'
+    : where.test(ohneText(sql)) && !where.test(muster) ? 'Die Frage gilt für alle Datensätze: Brauchst du dafür WHERE?' : 'Prüfe die Bedingung.';
   if (o.nurWerte){
     const runde = w => typeof w === 'number' ? Math.round(w * 100) / 100 : w;
     const a = JSON.stringify(res.values.map(z => z.map(runde))), b = JSON.stringify(soll.values.map(z => z.map(runde)));
     if (res.values.length !== soll.values.length || (res.values[0] || []).length !== soll.values[0].length)
       return 'Gesucht ist ' + (soll.values[0].length === 1 ? 'ein einzelner Wert' : soll.values[0].length + ' Werte') + '. Prüfe, was hinter SELECT steht.';
-    return a === b ? true : 'Der Wert stimmt noch nicht. Prüfe Spalte und Bedingung.';
+    return a === b ? true : 'Der Wert stimmt noch nicht. ' + (where.test(muster) ? 'Prüfe Spalte und Bedingung.' : 'Prüfe Funktion und Spalte.');
   }
   const ist = res.columns.map(c => c.toLowerCase()), will = soll.columns.map(c => c.toLowerCase());
   const fehlt = will.find(c => !ist.includes(c));
+  if (fehlt && /^\s*SELECT\s+\*/i.test(muster)) return 'Gefragt sind alle Spalten. Es fehlt zum Beispiel ' + fehlt + '.';
   if (fehlt) return 'In der Ergebnistabelle fehlt die Spalte ' + fehlt + '.';
   const zuviel = o.spaltenFrei ? null : ist.find(c => !will.includes(c));
+  if (zuviel && /^\s*SELECT\s+(DISTINCT\s+)?\*/i.test(sql)) return '* zeigt alle Spalten. Gefragt sind nur: ' + soll.columns.join(', ') + '.';
   if (zuviel) return 'Die Spalte ' + zuviel + ' ist nicht gefragt.';
+  const doppelt = /\bDISTINCT\b/i.test(muster) && !/\bDISTINCT\b/i.test(sql);
   if (res.values.length !== soll.values.length)
-    return 'Die Ergebnistabelle hat ' + res.values.length + ' Datensätze, gesucht sind ' + (res.values.length > soll.values.length ? 'weniger' : 'mehr') + '. Prüfe die Bedingung.';
+    return 'Die Ergebnistabelle hat ' + res.values.length + (res.values.length === 1 ? ' Datensatz' : ' Datensätze') + ', gesucht sind ' + (res.values.length > soll.values.length ? 'weniger' : 'mehr') + '. ' + (doppelt ? 'Manche Werte kommen mehrfach vor.' : bedingung);
   const idx = will.map(c => ist.indexOf(c));
   const a = res.values.map(z => JSON.stringify(idx.map(i => z[i]))).sort().join('|');
   const b = soll.values.map(z => JSON.stringify(z)).sort().join('|');
-  if (a !== b) return 'Die Anzahl stimmt, aber nicht dieselben Datensätze. Prüfe die Bedingung.';
+  if (a !== b) return 'Die Anzahl stimmt, aber es sind andere Datensätze als gesucht. ' + bedingung;
   if (o.sortiert){
     const i = ist.indexOf(o.sortiert), j = will.indexOf(o.sortiert);
     if (JSON.stringify(res.values.map(z => z[i])) !== JSON.stringify(soll.values.map(z => z[j])))
@@ -1598,12 +1692,16 @@ function konsole(o){
     async function pruefen(){
       const d = await ausfuehren();
       if (!d){ wackeln(p); return; }
-      const t = wieMuster(letztes, d, o.muster, o);
+      let t = wieMuster(letztes, d, o.muster, o, ein.value);
+      // stern = "A" OR "B" kann zufällig dieselben Datensätze liefern: trotzdem falsch
+      if (t === true && /\b(OR|AND)\s+"…"/i.test(ohneText(ein.value)) && !/\bBETWEEN\b/i.test(ein.value)) t = stilFehler(ein.value);
       if (t === true){ geloest = true; merk(key, {sql: ein.value, geloest}); }
       if (t === true) erfolg(k, r, typeof o.gut === 'function' ? o.gut(letztes) : (o.gut || 'Richtig.'), weiter);
       else { rueck(r, false, schreibweise(d, ein.value) || stilFehler(ein.value) || t); wackeln(p); }
     }
     ein.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); pruefen(); } });
+    // Wird weitergetippt, gilt die Fehlermeldung nicht mehr dem, was dasteht: blass
+    ein.addEventListener('input', () => r.classList.add('alt'));
     const tipps = el('div');
     let tippNr = 0;
     const tippK = el('button', {onclick: () => {
